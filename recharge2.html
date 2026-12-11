@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - ₹1 Test Deposit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 40px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .wallet-banner {
+            background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);
+            border-radius: 22px;
+            box-shadow: 0 10px 20px rgba(136, 14, 79, 0.22);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .btn-maroon {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-maroon:active {
+            transform: scale(0.98);
+        }
+        .btn-maroon:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .amt-chip.active {
+            background-color: #880e4f;
+            color: #ffffff;
+            border-color: #880e4f;
+        }
+
+        /* FULLSCREEN ZERO-SCROLL QR CHECKOUT */
+        #qr-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #fff5f8;
+            display: none;
+            flex-direction: column;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        #qr-modal.active {
+            display: flex;
+        }
+        .ip-checkout-shell {
+            width: 100%;
+            max-width: 430px;
+            height: 100dvh;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 55%, #f8bbd0 100%);
+            color: #1f2937;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .ip-top-bar {
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(136, 14, 79, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .ip-timer {
+            background: #fce4ec;
+            border: 1px solid #f48fb1;
+            color: #880e4f;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .ip-center-stage {
+            flex: 1;
+            min-height: 0;
+            padding: 8px 16px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .ip-amount-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #f8bbd0;
+            box-shadow: 0 4px 12px rgba(136, 14, 79, 0.08);
+            margin-bottom: 10px;
+        }
+        .ip-qr-card {
+            width: auto;
+            max-width: 230px;
+            height: 100%;
+            max-height: 310px;
+            aspect-ratio: 2/3;
+            background: #ffffff;
+            border: 2.5px solid #ad1457;
+            border-radius: 22px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(136, 14, 79, 0.18);
+        }
+        .ip-full-banner {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            display: block;
+            background: #ffffff;
+        }
+        .ip-qr-card canvas,
+        .ip-qr-generated img {
+            width: 185px !important;
+            height: 185px !important;
+            display: block;
+        }
+        .ip-status-strip {
+            margin: 8px 16px 0;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #f48fb1;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #880e4f;
+        }
+        .ip-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(136, 14, 79, 0.25);
+            border-top-color: #880e4f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .ip-bottom-dock {
+            padding: 10px 16px 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border-top: 1px solid #f8bbd0;
+            flex-shrink: 0;
+        }
+        .upi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .upi-app-btn {
+            background: #fff9fb;
+            border: 1px solid #f8bbd0;
+            border-radius: 14px;
+            padding: 8px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            color: #1f2937;
+        }
+        .upi-app-btn:active {
+            transform: scale(0.96);
+            border-color: #880e4f;
+            background: #fce4ec;
+        }
+        .upi-app-btn span {
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .all-upi-btn {
+            width: 100%;
+            margin-top: 9px;
+            padding: 12px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            border: 0;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(136, 14, 79, 0.25);
+        }
+        .all-upi-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex justify-between items-center px-4 pt-4 pb-2">
+        <div class="flex items-center gap-2.5">
+            <a href="index.html" class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-pink-800 border border-pink-100">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </a>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-gray-900 text-lg leading-none">₹1 Test Deposit</h1>
+                    <span class="bg-amber-100 text-amber-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase">Demo</span>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-0.5">Live Razorpay QR & Auto-Verify Test</p>
+            </div>
+        </div>
+        <a href="history.html" class="bg-white text-pink-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-pink-100">
+            History
+        </a>
+    </header>
+
+    <!-- Wallet Balance Card -->
+    <section class="px-4 mt-2">
+        <div class="wallet-banner p-4 text-white flex justify-between items-center">
+            <div>
+                <span class="text-[11px] text-pink-100">Current Wallet Balance</span>
+                <h2 id="current-balance" class="text-2xl font-black mt-0.5">₹0.00</h2>
+                <p class="text-[10px] text-amber-300 font-semibold mt-1">Sandbox / Live ₹1 Payment Verification</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-flask"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Amount Input & Submit -->
+    <section class="px-4 mt-4">
+        <form id="deposit-form" class="glass-panel rounded-3xl p-5 shadow-md">
+            <div class="flex justify-between items-center">
+                <label class="text-xs font-bold text-gray-700">Test Amount (Min ₹1)</label>
+                <span class="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Auto Verify Active
+                </span>
+            </div>
+
+            <div class="flex items-center mt-1.5 border-2 border-pink-200 rounded-2xl bg-pink-50/40 px-3.5 py-2.5 focus-within:border-pink-800">
+                <span class="text-xl font-black text-pink-800 mr-2">₹</span>
+                <input type="number" id="recharge-amount" value="1" min="1" oninput="onAmountInput()" placeholder="1" required class="w-full text-xl font-black text-gray-900 bg-transparent focus:outline-none">
+            </div>
+
+            <!-- Quick Testing Chips (Starts from ₹1) -->
+            <div class="grid grid-cols-3 gap-2 mt-3.5">
+                <button type="button" onclick="selectAmount(1, this)" class="amt-chip active py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹1 (Test)</button>
+                <button type="button" onclick="selectAmount(2, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹2</button>
+                <button type="button" onclick="selectAmount(5, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹5</button>
+                <button type="button" onclick="selectAmount(10, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹10</button>
+                <button type="button" onclick="selectAmount(50, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹50</button>
+                <button type="button" onclick="selectAmount(100, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹100</button>
+            </div>
+
+            <button type="submit" id="confirm-btn" class="w-full btn-maroon text-white font-bold py-3.5 rounded-full text-sm shadow-md mt-5 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>GENERATE TEST QR & PAY ₹<span id="btn-amount-label">1</span></span>
+            </button>
+
+            <p id="message" class="text-center text-xs font-bold mt-3 text-rose-600"></p>
+        </form>
+    </section>
+
+    <!-- Recent Test Deposits -->
+    <section class="px-4 mt-4">
+        <h3 class="font-bold text-gray-800 text-sm mb-2">Recent Deposits</h3>
+        <div id="deposit-list" class="space-y-2">
+            <p class="text-xs text-gray-400 text-center py-3">Loading deposits...</p>
+        </div>
+    </section>
+</div>
+
+<!-- FULLSCREEN ZERO-SCROLL QR CHECKOUT -->
+<div id="qr-modal">
+    <div class="ip-checkout-shell">
+
+        <!-- Top Bar -->
+        <div class="ip-top-bar">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-pink-800 text-white flex items-center justify-center font-bold text-base">
+                    ✦
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-black text-gray-900 text-base leading-none">InvestPro</span>
+                        <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
+                            TEST MODE
+                        </span>
+                    </div>
+                    <p class="text-[9px] font-bold tracking-widest text-gray-400 uppercase mt-0.5">SECURE QR CHECKOUT</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="ip-timer">
+                    <i class="fa-regular fa-clock text-xs"></i>
+                    <span id="qr-timer">10:00</span>
+                </span>
+                <button type="button" id="close-qr-btn" aria-label="Close" class="w-8 h-8 rounded-xl bg-pink-100 text-pink-900 flex items-center justify-center font-bold text-sm">
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Stage: Exact Amount + Dynamic QR Card -->
+        <div class="ip-center-stage">
+            <div class="ip-amount-pill">
+                <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Test Payable</span>
+                <span id="modal-payable-amt" class="text-base font-black text-pink-800">₹1.00</span>
+            </div>
+
+            <div class="ip-qr-card" id="qr-image-box">
+                <p class="text-gray-400 text-xs font-bold">Loading QR...</p>
+            </div>
+        </div>
+
+        <!-- Live Auto-Verification Status Strip -->
+        <div class="ip-status-strip" id="qr-live-status">
+            <span class="ip-spinner"></span>
+            <span>Awaiting automatic payment confirmation...</span>
+        </div>
+
+        <!-- Bottom Direct UPI App Dock -->
+        <div class="ip-bottom-dock">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider">
+                    Pay directly via UPI App
+                </span>
+                <span class="text-[10px] font-extrabold text-emerald-600">INSTANT CREDIT</span>
+            </div>
+
+            <div class="upi-grid">
+                <a id="btn-phonepe" href="#" class="upi-app-btn">
+                    <svg width="24" height="24" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#5f259f"/><path fill="#fff" d="M31.6 17.5h-4.9l-4.2-6.1c-.4-.6-1.1-.9-1.8-.9h-2.5c-.5 0-.8.5-.5.9l4.4 6.1h-6.7c-.6 0-1 .4-1 1v2.1c0 .6.4 1 1 1h2.4v7.9c0 3.7 2.2 5.8 5.6 5.8 1.5 0 2.9-.4 3.9-1v3.1c0 .6.4 1 1 1h2.3c.6 0 1-.4 1-1V21.6h1.9c.6 0 1-.4 1-1v-2.1c0-.6-.4-1-1-1zm-4.3 12.1c-.8.7-1.9 1.1-3.1 1.1-1.9 0-3-1.1-3-3.1v-6h6.1v8z"/></svg>
+                    <span>PhonePe</span>
+                </a>
+
+                <a id="btn-gpay" href="#" class="upi-app-btn">
+                    <svg width="24" height="24" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#fff" stroke="#eee"/><path fill="#4285F4" d="M35.5 24.3c0-.8-.1-1.6-.2-2.3H24v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M24 36c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5h-4v3.1C15.3 33.4 19.3 36 24 36z"/><path fill="#FBBC05" d="M17.3 26.3c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3v-3.1h-4C12.5 20.2 12 22 12 24s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M24 16.7c1.8 0 3.3.6 4.6 1.8l3.4-3.4C29.9 13.1 27.2 12 24 12c-4.7 0-8.7 2.6-10.7 6.6l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+                    <span>Google Pay</span>
+                </a>
+
+                <a id="btn-paytm" href="#" class="upi-app-btn">
+                    <svg width="24" height="24" viewBox="0 0 48 48"><rect width="48" height="48" rx="24" fill="#00baf2"/><text x="24" y="28" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="11">Paytm</text></svg>
+                    <span>Paytm</span>
+                </a>
+            </div>
+
+            <a id="pay-upi-apps-btn" href="#" class="all-upi-btn">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span>Other UPI Apps (BHIM / Cred / Amazon)</span>
+            </a>
+
+            <p class="text-center text-[10px] font-bold text-gray-400 mt-2">
+                InvestPro Test Checkout · Powered by Razorpay
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot, updateDoc, increment, collection, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// ========== CONFIG (₹1 TEST DEMO) ==========
+const RAZORPAY_KEY_ID = "rzp_live_U8HBwaDel9fDkh";
+const WORKER_URL = "https://ridefix-qr.ridefixsupport.workers.dev";
+const MIN_DEPOSIT_INR = 1;
+// ============================================
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+    authDomain: "investpro-c1db5.firebaseapp.com",
+    projectId: "investpro-c1db5",
+    storageBucket: "investpro-c1db5.firebasestorage.app",
+    messagingSenderId: "1044574061215",
+    appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+    measurementId: "G-MNH4XDZCP0"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+const uid = localStorage.getItem('investpro_uid');
+const savedPhone = (localStorage.getItem('investpro_phone') || "").replace("+91", "");
+let userData = { name: "Test User", phone: savedPhone, balance: 0 };
+
+if (!uid) {
+    window.location.href = "login.html";
+}
+
+const form = $("deposit-form");
+const button = $("confirm-btn");
+const message = $("message");
+const qrModal = $("qr-modal");
+const qrImageBox = $("qr-image-box");
+const qrLiveStatus = $("qr-live-status");
+const closeQrBtn = $("close-qr-btn");
+const payUpiAppsBtn = $("pay-upi-apps-btn");
+
+let pollTimer = null;
+let countdownTimer = null;
+let currentQrId = null;
+let depositSaved = false;
+let activeDepositAmount = 1;
+
+if (uid) {
+    onSnapshot(doc(db, "users", uid), (snap) => {
+        if (snap.exists()) {
+            userData = snap.data();
+            $("current-balance").innerText = "₹" + Number(userData.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        }
+    });
+
+    const q = query(collection(db, "transactions"), where("uid", "==", uid), where("type", "==", "deposit"));
+    onSnapshot(q, (snapshot) => {
+        const listEl = $("deposit-list");
+        if (snapshot.empty) {
+            listEl.innerHTML = '<div class="glass-panel rounded-2xl p-4 text-center text-xs text-gray-400">No deposits yet</div>';
+            return;
+        }
+        const items = snapshot.docs.map(d => d.data());
+        items.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+        listEl.innerHTML = '';
+        items.forEach(tx => {
+            listEl.innerHTML += `
+            <div class="glass-panel rounded-2xl p-3 flex justify-between items-center text-xs">
+                <div>
+                    <p class="font-bold text-gray-800">+₹${Number(tx.amount).toLocaleString('en-IN')}</p>
+                    <p class="text-[10px] text-gray-400">QR ID: ${tx.paymentId || 'Verified'}</p>
+                </div>
+                <span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Auto Verified</span>
+            </div>`;
+        });
+    });
+}
+
+window.onAmountInput = () => {
+    document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('active'));
+    const val = Number($("recharge-amount").value) || 0;
+    $("btn-amount-label").innerText = val.toLocaleString('en-IN');
+};
+
+window.selectAmount = (amt, btnEl) => {
+    $("recharge-amount").value = amt;
+    $("btn-amount-label").innerText = amt.toLocaleString('en-IN');
+    document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('active'));
+    btnEl.classList.add('active');
+};
+
+function resetButton() {
+    const val = Number($("recharge-amount").value) || 1;
+    button.disabled = false;
+    button.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span>GENERATE TEST QR & PAY ₹<span id="btn-amount-label">${val.toLocaleString('en-IN')}</span></span>`;
+}
+
+function stopTimers() {
+    if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+    }
+}
+
+function closeQrModal() {
+    stopTimers();
+    qrModal.classList.remove("active");
+    resetButton();
+}
+
+closeQrBtn.addEventListener("click", () => {
+    closeQrModal();
+    message.style.color = "#6b7280";
+    message.textContent = "Test payment cancelled. Tap button again to test.";
+});
+
+/* SAVE CONFIRMED TEST DEPOSIT TO FIRESTORE */
+async function confirmAndCreditDeposit(paymentId, methodLabel) {
+    if (depositSaved) return;
+    depositSaved = true;
+    stopTimers();
+
+    qrLiveStatus.style.background = "#d1fae5";
+    qrLiveStatus.style.borderColor = "#10b981";
+    qrLiveStatus.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span class="text-emerald-800 font-black">Test Payment Confirmed! Adding ₹' + activeDepositAmount + '...</span>';
+
+    try {
+        await updateDoc(doc(db, "users", uid), {
+            balance: increment(activeDepositAmount),
+            depositBalance: increment(activeDepositAmount)
+        });
+
+        await addDoc(collection(db, "transactions"), {
+            uid: uid,
+            phone: userData.phone || ("+91" + savedPhone),
+            type: "deposit",
+            amount: activeDepositAmount,
+            paymentId: paymentId || "",
+            method: methodLabel,
+            status: "success",
+            planNote: "₹1 Test Deposit",
+            createdAt: serverTimestamp()
+        });
+
+        qrModal.classList.remove("active");
+        alert(`Test Success! ₹${activeDepositAmount} Added to Wallet. Payment ID: ${paymentId}`);
+        window.location.href = "index.html";
+    } catch (err) {
+        depositSaved = false;
+        console.error("Firestore save failed:", err);
+        qrModal.classList.remove("active");
+        message.style.color = "#e11d48";
+        message.textContent = "Payment verified (ID: " + paymentId + "), error updating balance: " + err.message;
+        resetButton();
+    }
+}
+
+function extractUpiFromImageUrl(imageUrl) {
+    return new Promise(resolve => {
+        if (typeof jsQR === "undefined") {
+            resolve("");
+            return;
+        }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+            try {
+                const canvas = document.createElement("canvas");
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                resolve(code && code.data ? code.data : "");
+            } catch (e) {
+                resolve("");
+            }
+        };
+        img.onerror = () => resolve("");
+        img.src = imageUrl;
+    });
+}
+
+function buildAppDeepLink(upiUri, appKey) {
+    if (!upiUri) return "#";
+    const queryPart = upiUri.includes("?") ? upiUri.split("?")[1] : "";
+    if (!queryPart) return upiUri;
+    if (appKey === "phonepe") return `phonepe://pay?${queryPart}`;
+    if (appKey === "gpay") return `tez://upi/pay?${queryPart}`;
+    if (appKey === "paytm") return `paytmmp://pay?${queryPart}`;
+    return upiUri;
+}
+
+function bindNativeUpiChooser(upiUri) {
+    if (!upiUri || !upiUri.startsWith("upi://")) return false;
+
+    $("btn-phonepe").href = buildAppDeepLink(upiUri, "phonepe");
+    $("btn-gpay").href = buildAppDeepLink(upiUri, "gpay");
+    $("btn-paytm").href = buildAppDeepLink(upiUri, "paytm");
+    payUpiAppsBtn.href = upiUri;
+
+    $("btn-phonepe").onclick = null;
+    $("btn-gpay").onclick = null;
+    $("btn-paytm").onclick = null;
+    payUpiAppsBtn.onclick = null;
+    return true;
+}
+
+function openRazorpayNativeChooserFallback() {
+    if (typeof Razorpay === "undefined") {
+        alert("Payment SDK loading, please wait a second.");
+        return;
+    }
+
+    const rzp = new Razorpay({
+        key: RAZORPAY_KEY_ID,
+        amount: activeDepositAmount * 100,
+        currency: "INR",
+        name: "InvestPro Test",
+        description: "Test Deposit ₹" + activeDepositAmount,
+        prefill: {
+            name: userData.name || "Test User",
+            contact: "+91" + savedPhone.replace("+91", ""),
+            method: "upi"
+        },
+        theme: { color: "#880e4f" },
+        handler: function (resp) {
+            confirmAndCreditDeposit(resp.razorpay_payment_id, "razorpay_upi");
+        }
+    });
+
+    rzp.open();
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const amount = Number($("recharge-amount").value);
+    if (!amount || amount < MIN_DEPOSIT_INR) {
+        message.style.color = "#e11d48";
+        message.textContent = "Minimum test deposit amount is ₹1.";
+        return;
+    }
+
+    activeDepositAmount = amount;
+    const cleanPhone = (userData.phone || savedPhone || "9999999999").replace("+91", "");
+    const customerName = userData.name || "Test User";
+
+    button.disabled = true;
+    button.textContent = `Generating ₹${amount} Test QR...`;
+    message.textContent = "";
+    depositSaved = false;
+
+    try {
+        const res = await fetch(WORKER_URL + "/create-qr", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                amount: amount,
+                phone: cleanPhone,
+                customerName: customerName,
+                description: "InvestPro Test ₹" + amount
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.id) {
+            throw new Error(JSON.stringify(data));
+        }
+
+        currentQrId = data.id;
+        $("modal-payable-amt").textContent = "₹" + amount.toLocaleString('en-IN') + ".00";
+        qrImageBox.innerHTML = "";
+        qrImageBox.classList.remove("ip-qr-generated");
+
+        const directUpi = data.image_content || "";
+
+        if (directUpi && typeof QRCode !== "undefined") {
+            qrImageBox.classList.add("ip-qr-generated");
+            new QRCode(qrImageBox, {
+                text: directUpi,
+                width: 185,
+                height: 185,
+                colorDark: "#880e4f",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            bindNativeUpiChooser(directUpi);
+        } else if (data.image_url) {
+            qrImageBox.innerHTML = `<img src="${data.image_url}" class="ip-full-banner" alt="Razorpay UPI QR">`;
+
+            const fallbackClick = e => {
+                e.preventDefault();
+                openRazorpayNativeChooserFallback();
+            };
+            $("btn-phonepe").href = "#";
+            $("btn-gpay").href = "#";
+            $("btn-paytm").href = "#";
+            payUpiAppsBtn.href = "#";
+            $("btn-phonepe").onclick = fallbackClick;
+            $("btn-gpay").onclick = fallbackClick;
+            $("btn-paytm").onclick = fallbackClick;
+            payUpiAppsBtn.onclick = fallbackClick;
+
+            extractUpiFromImageUrl(data.image_url).then(async upiStr => {
+                if (upiStr) {
+                    bindNativeUpiChooser(upiStr);
+                    return;
+                }
+                try {
+                    const uriRes = await fetch(WORKER_URL + "/qr-uri?qr_id=" + encodeURIComponent(data.id));
+                    if (uriRes.ok) {
+                        const uriJson = await uriRes.json();
+                        if (uriJson && uriJson.upi_uri) {
+                            bindNativeUpiChooser(uriJson.upi_uri);
+                        }
+                    }
+                } catch (e) {}
+            });
+        }
+
+        qrLiveStatus.style.background = "rgba(255, 255, 255, 0.9)";
+        qrLiveStatus.style.borderColor = "#f48fb1";
+        qrLiveStatus.innerHTML = '<span class="ip-spinner"></span><span>Awaiting automatic payment confirmation...</span>';
+        qrModal.classList.add("active");
+
+        stopTimers();
+
+        let secondsLeft = 600;
+        const timerEl = $("qr-timer");
+        timerEl.textContent = "10:00";
+        countdownTimer = setInterval(() => {
+            if (!qrModal.classList.contains("active") || depositSaved) {
+                clearInterval(countdownTimer);
+                return;
+            }
+            secondsLeft--;
+            if (secondsLeft <= 0) {
+                closeQrModal();
+                message.style.color = "#e11d48";
+                message.textContent = "QR session expired. Tap button to generate a fresh QR.";
+                return;
+            }
+            const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+            const s = String(secondsLeft % 60).padStart(2, "0");
+            timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+
+        pollTimer = setInterval(async () => {
+            if (!currentQrId || depositSaved) return;
+            try {
+                const checkRes = await fetch(
+                    WORKER_URL + "/check-qr?qr_id=" + encodeURIComponent(currentQrId)
+                );
+                const checkData = await checkRes.json();
+
+                if (checkData.paid) {
+                    await confirmAndCreditDeposit(currentQrId, "razorpay_test_qr");
+                }
+            } catch (e) {}
+        }, 3000);
+
+    } catch (err) {
+        console.error("Dynamic QR error:", err);
+        message.style.color = "#e11d48";
+        message.textContent = "QR Error: " + err.message;
+        resetButton();
+    }
+});
+</script>
+
+
+<script type="module" src="./auth-guard.js"></script>
+</body>
+</html>

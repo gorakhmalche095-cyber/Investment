@@ -241,6 +241,12 @@
                 return;
             }
 
+            if (authMode === 'login' && userSnap.exists() && userSnap.data().terminated === true) {
+                const reason = userSnap.data().terminationReason || "Violation of platform terms & policies.";
+                showStatus("Account Terminated! Reason: " + reason);
+                return;
+            }
+
             // CASE B: User clicked Register, but account already exists
             if (authMode === 'register' && userSnap.exists()) {
                 setMode('login', true);
@@ -321,13 +327,25 @@
                         name: nameInput,
                         phone: "+91" + phone,
                         balance: 0, // Zero balance until deposit
+                        depositBalance: 0,
                         totalInvested: 0,
                         totalEarned: 0,
                         teamBonus: 0,
                         referralCode: "INV" + phone.slice(-4),
                         referredBy: refInput || null,
+                        terminated: false,
+                        terminationReason: "",
                         createdAt: serverTimestamp()
                     });
+                } else {
+                    const existingSnap = await getDoc(userRef);
+                    if (existingSnap.exists() && existingSnap.data().terminated === true) {
+                        const reason = existingSnap.data().terminationReason || "Violation of platform terms & policies.";
+                        showStatus("Account Terminated! Reason: " + reason);
+                        btn.disabled = false;
+                        btn.innerText = "Verify & Continue →";
+                        return;
+                    }
                 }
 
                 localStorage.setItem('investpro_uid', userId);

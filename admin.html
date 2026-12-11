@@ -91,42 +91,69 @@
     </div>
 
     <!-- ==========================================
-         SECTION 3: PLANS MANAGER
+         SECTION 3: PLANS MANAGER (WITH IMGBB AUTO-UPLOAD)
          ========================================== -->
     <div id="sec-plans" class="admin-sec hidden">
         <div class="grid md:grid-cols-2 gap-6">
             <div class="bg-white p-5 rounded-3xl shadow-sm">
-                <h2 class="font-extrabold text-gray-900 text-base mb-4">Add New Investment Plan</h2>
+                <h2 class="font-extrabold text-gray-900 text-base mb-3">Add New Investment Plan</h2>
+
+                <!-- ImgBB API Key Config Bar -->
+                <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3 mb-4 text-xs">
+                    <label class="font-bold text-pink-900 block mb-1">
+                        <i class="fa-solid fa-key mr-1"></i> ImgBB API Key (Auto Image Upload)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="imgbb-api-key" placeholder="Paste your ImgBB API key here..." class="w-full border border-pink-200 bg-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-pink-700">
+                        <button type="button" onclick="saveImgbbKey()" class="bg-pink-800 text-white font-bold px-3 py-1.5 rounded-xl text-[11px] shrink-0">
+                            Save Key
+                        </button>
+                    </div>
+                </div>
+
                 <form id="plan-form" class="space-y-3 text-xs">
                     <div>
                         <label class="font-bold text-gray-600">Plan Name</label>
-                        <input type="text" id="p-name" placeholder="e.g. Amul Milk Plan" required class="w-full border rounded-xl p-2.5 mt-1">
+                        <input type="text" id="p-name" placeholder="e.g. Bronze Plan" required class="w-full border rounded-xl p-2.5 mt-1">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="font-bold text-gray-600">Price (₹)</label>
-                            <input type="number" id="p-price" placeholder="1000" required class="w-full border rounded-xl p-2.5 mt-1">
+                            <input type="number" id="p-price" placeholder="500" required class="w-full border rounded-xl p-2.5 mt-1">
                         </div>
                         <div>
                             <label class="font-bold text-gray-600">Daily Income (₹)</label>
-                            <input type="number" id="p-daily" placeholder="120" required class="w-full border rounded-xl p-2.5 mt-1">
+                            <input type="number" id="p-daily" placeholder="60" required class="w-full border rounded-xl p-2.5 mt-1">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="font-bold text-gray-600">Cycle (Days)</label>
-                            <input type="number" id="p-cycle" placeholder="30" required class="w-full border rounded-xl p-2.5 mt-1">
+                            <input type="number" id="p-cycle" placeholder="20" required class="w-full border rounded-xl p-2.5 mt-1">
                         </div>
                         <div>
                             <label class="font-bold text-gray-600">Badge Tag</label>
                             <input type="text" id="p-tag" value="Popular" placeholder="Popular / VIP" class="w-full border rounded-xl p-2.5 mt-1">
                         </div>
                     </div>
+
+                    <!-- Auto ImgBB Photo Upload Box -->
                     <div>
-                        <label class="font-bold text-gray-600">Product Image URL</label>
-                        <input type="url" id="p-img" placeholder="https://example.com/product.png" required class="w-full border rounded-xl p-2.5 mt-1">
+                        <label class="font-bold text-gray-600 block mb-1">Product Image (Select Photo to Auto-Upload)</label>
+                        <label for="p-file" class="flex items-center justify-center gap-2 w-full border-2 border-dashed border-pink-300 bg-pink-50/50 hover:bg-pink-50 rounded-2xl p-3.5 cursor-pointer transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-pink-700 text-base"></i>
+                            <span id="upload-label" class="font-bold text-pink-900">Choose Photo from Gallery</span>
+                        </label>
+                        <input type="file" id="p-file" accept="image/*" onchange="uploadToImgBB(this)" class="hidden">
+
+                        <!-- Preview + Auto-Filled Direct Link -->
+                        <div class="flex items-center gap-2.5 mt-2">
+                            <img id="p-preview" src="https://placehold.co/80x80/fce4ec/880e4f?text=Preview" alt="Preview" class="w-12 h-12 rounded-xl object-cover border border-gray-200 shrink-0">
+                            <input type="url" id="p-img" placeholder="Direct image link auto-fills here..." required class="w-full border rounded-xl p-2.5 text-xs bg-gray-50">
+                        </div>
                     </div>
-                    <button type="submit" class="w-full bg-pink-800 hover:bg-pink-900 text-white font-bold py-3 rounded-xl shadow">
+
+                    <button type="submit" id="publish-plan-btn" class="w-full bg-pink-800 hover:bg-pink-900 text-white font-bold py-3 rounded-xl shadow">
                         + Publish Plan to App
                     </button>
                 </form>
@@ -134,7 +161,7 @@
 
             <div class="bg-white p-5 rounded-3xl shadow-sm">
                 <h2 class="font-extrabold text-gray-900 text-base mb-4">Published Plans</h2>
-                <div id="admin-plans-list" class="space-y-3 max-h-[430px] overflow-y-auto">
+                <div id="admin-plans-list" class="space-y-3 max-h-[500px] overflow-y-auto">
                     <p class="text-xs text-gray-400">Loading plans...</p>
                 </div>
             </div>
@@ -210,6 +237,74 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // ==============================================
+    // OPTIONAL: TUZHA DEFAULT IMGBB API KEY ITHE PAN THEVU SHAKTO
+    const DEFAULT_IMGBB_API_KEY = "";
+    // ==============================================
+
+    const savedKey = localStorage.getItem("investpro_imgbb_key") || DEFAULT_IMGBB_API_KEY;
+    if (savedKey) {
+        document.getElementById("imgbb-api-key").value = savedKey;
+    }
+
+    window.saveImgbbKey = () => {
+        const keyVal = document.getElementById("imgbb-api-key").value.trim();
+        if (!keyVal) {
+            alert("Please enter your ImgBB API key first!");
+            return;
+        }
+        localStorage.setItem("investpro_imgbb_key", keyVal);
+        alert("ImgBB API Key saved!");
+    };
+
+    // Automatic ImgBB Upload Handler
+    window.uploadToImgBB = async (fileInput) => {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        const apiKey = document.getElementById("imgbb-api-key").value.trim() || localStorage.getItem("investpro_imgbb_key") || DEFAULT_IMGBB_API_KEY;
+        if (!apiKey) {
+            alert("Please paste & save your ImgBB API Key first!");
+            fileInput.value = "";
+            return;
+        }
+
+        const labelEl = document.getElementById("upload-label");
+        const publishBtn = document.getElementById("publish-plan-btn");
+        const urlInput = document.getElementById("p-img");
+        const previewImg = document.getElementById("p-preview");
+
+        // Instant local preview
+        previewImg.src = URL.createObjectURL(file);
+        labelEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Uploading to ImgBB...';
+        publishBtn.disabled = true;
+
+        try {
+            const formData = new FormData();
+            formData.append("image", file);
+
+            const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await res.json();
+            if (result.success && result.data && result.data.url) {
+                urlInput.value = result.data.url;
+                previewImg.src = result.data.url;
+                labelEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Uploaded Successfully!';
+            } else {
+                throw new Error(result.error?.message || "ImgBB upload failed");
+            }
+        } catch (err) {
+            console.error(err);
+            alert("ImgBB Error: " + err.message);
+            labelEl.innerText = "Upload Failed • Try Again";
+        } finally {
+            publishBtn.disabled = false;
+        }
+    };
+
     let allUsers = [];
     let targetTerminateUid = null;
 
@@ -230,7 +325,6 @@
     onSnapshot(collection(db, "users"), (snapshot) => {
         allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-        // Sort Newest First by createdAt timestamp
         allUsers.sort((a, b) => {
             const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
             const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
@@ -312,7 +406,6 @@
         });
     };
 
-    // Terminate Modal Functions
     window.openTerminateModal = (uid, name, phone) => {
         targetTerminateUid = uid;
         document.getElementById('term-user-name').innerText = name;
@@ -473,6 +566,8 @@
         });
         alert("Plan Published!");
         e.target.reset();
+        document.getElementById('p-preview').src = "https://placehold.co/80x80/fce4ec/880e4f?text=Preview";
+        document.getElementById('upload-label').innerText = "Choose Photo from Gallery";
     });
 
     onSnapshot(collection(db, "plans"), (snapshot) => {
@@ -486,12 +581,15 @@
         snapshot.forEach(docSnap => {
             const p = docSnap.data();
             list.innerHTML += `
-            <div class="border rounded-2xl p-3 bg-gray-50 flex justify-between items-center text-xs">
-                <div>
-                    <h4 class="font-bold text-gray-900">${p.name} <span class="text-[10px] bg-pink-100 text-pink-800 px-2 py-0.5 rounded">${p.tag}</span></h4>
-                    <p class="text-gray-500 mt-0.5">₹${p.price} • Daily ₹${p.daily} • ${p.cycle} Days</p>
+            <div class="border rounded-2xl p-3 bg-gray-50 flex justify-between items-center text-xs gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${p.img || 'https://placehold.co/60x60/fce4ec/880e4f?text=Plan'}" class="w-10 h-10 rounded-xl object-cover border shrink-0">
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-gray-900 truncate">${p.name} <span class="text-[10px] bg-pink-100 text-pink-800 px-2 py-0.5 rounded">${p.tag}</span></h4>
+                        <p class="text-gray-500 mt-0.5">₹${p.price} • Daily ₹${p.daily} • ${p.cycle} Days</p>
+                    </div>
                 </div>
-                <button onclick="deletePlan('${docSnap.id}')" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white font-bold px-3 py-1.5 rounded-lg transition">Delete</button>
+                <button onclick="deletePlan('${docSnap.id}')" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white font-bold px-3 py-1.5 rounded-lg transition shrink-0">Delete</button>
             </div>`;
         });
     });
