@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestPro - Direct Deposit Wallet Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans pb-12">
+
+<div class="max-w-4xl mx-auto p-4 md:p-6">
+    <!-- Top Header -->
+    <div class="bg-gradient-to-r from-pink-900 to-rose-700 text-white p-5 rounded-3xl shadow-md mb-6 flex flex-wrap justify-between items-center gap-3">
+        <div>
+            <span class="bg-amber-400 text-pink-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Extra Admin</span>
+            <h1 class="text-xl font-black mt-1">Direct Deposit Wallet Manager</h1>
+            <p class="text-xs text-pink-200">Add Deposit Balance directly to any user's account</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="admin.html" class="bg-white/15 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-full">
+                ← Main Admin
+            </a>
+            <a href="index.html" target="_blank" class="bg-white text-pink-900 text-xs font-extrabold px-4 py-2 rounded-full shadow-xs">
+                Open App ↗
+            </a>
+        </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+        <!-- Left Card: Direct Add Deposit Form -->
+        <div class="bg-white p-5 rounded-3xl shadow-sm h-fit">
+            <h2 class="font-extrabold text-gray-900 text-base mb-1">Add Funds to Deposit Wallet</h2>
+            <p class="text-xs text-gray-400 mb-4">Added amount goes straight to user's Deposit Balance so they can buy plans.</p>
+
+            <form id="add-deposit-form" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">User Mobile Number (10 digits) *</label>
+                    <div class="flex gap-2">
+                        <input type="tel" id="target-phone" maxlength="10" placeholder="e.g. 9876543210" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 font-bold focus:outline-none focus:border-pink-700">
+                        <button type="button" onclick="lookupUserByPhone()" class="bg-pink-100 text-pink-900 font-extrabold px-3.5 py-2.5 rounded-xl shrink-0">
+                            Find
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selected User Preview Box -->
+                <div id="user-preview-box" class="hidden bg-pink-50 border border-pink-200 rounded-2xl p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p id="prev-name" class="font-extrabold text-gray-900 text-sm">-</p>
+                            <p id="prev-phone" class="text-[11px] text-gray-600">-</p>
+                        </div>
+                        <span id="prev-ref" class="bg-pink-800 text-white text-[10px] font-bold px-2 py-0.5 rounded">-</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-pink-200/70 text-[11px]">
+                        <span>Total Wallet: <strong id="prev-bal" class="text-pink-800">₹0</strong></span>
+                        <span>Deposit Bal: <strong id="prev-dep" class="text-blue-700">₹0</strong></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Amount to Add (₹) *</label>
+                    <input type="number" id="add-amount" min="1" placeholder="e.g. 500" required class="w-full border-2 border-pink-200 rounded-xl px-3.5 py-2.5 text-base font-black text-pink-900 focus:outline-none focus:border-pink-700">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setAmt(200)" class="bg-gray-100 hover:bg-pink-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">+₹200</button>
+                        <button type="button" onclick="setAmt(500)" class="bg-gray-100 hover:bg-pink-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">+₹500</button>
+                        <button type="button" onclick="setAmt(1000)" class="bg-gray-100 hover:bg-pink-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">+₹1,000</button>
+                        <button type="button" onclick="setAmt(2000)" class="bg-gray-100 hover:bg-pink-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">+₹2,000</button>
+                        <button type="button" onclick="setAmt(5000)" class="bg-gray-100 hover:bg-pink-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">+₹5,000</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-bold text-gray-700 block mb-1">Note / Reference (Optional)</label>
+                    <input type="text" id="add-note" value="Admin Manual Deposit" placeholder="e.g. Bonus / Manual Top-up" class="w-full border border-gray-200 rounded-xl px-3.5 py-2 focus:outline-none focus:border-pink-700">
+                </div>
+
+                <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-600 cursor-pointer pt-1">
+                    <input type="checkbox" id="log-history-chk" checked class="accent-pink-800 w-4 h-4">
+                    <span>Also show in user's Deposit History</span>
+                </label>
+
+                <button type="submit" id="submit-add-btn" class="w-full bg-pink-800 hover:bg-pink-900 text-white font-extrabold py-3 rounded-xl shadow flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span>Add to Deposit Wallet</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Card: Quick Select from User List (Newest First) -->
+        <div class="bg-white p-5 rounded-3xl shadow-sm">
+            <div class="flex justify-between items-center gap-2 mb-3">
+                <h2 class="font-extrabold text-gray-900 text-base">Select User</h2>
+                <input type="text" id="quick-search" oninput="renderUserDirectory()" placeholder="Search name / phone..." class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs w-44 focus:outline-none focus:border-pink-700">
+            </div>
+
+            <div id="user-directory" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+                <p class="text-xs text-gray-400 text-center py-6">Loading users...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, updateDoc, increment, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let allUsers = [];
+
+    onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allUsers.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        renderUserDirectory();
+
+        // Refresh preview if phone is currently typed
+        const typedPhone = document.getElementById('target-phone').value.trim();
+        if (typedPhone.length === 10) {
+            const match = allUsers.find(u => u.id === 'user_' + typedPhone);
+            if (match) showUserPreview(match);
+        }
+    });
+
+    function showUserPreview(u) {
+        document.getElementById('user-preview-box').classList.remove('hidden');
+        document.getElementById('prev-name').innerText = u.name || 'Unnamed User';
+        document.getElementById('prev-phone').innerText = u.phone || u.id;
+        document.getElementById('prev-ref').innerText = u.referralCode || '-';
+        document.getElementById('prev-bal').innerText = '₹' + Number(u.balance || 0).toLocaleString('en-IN');
+        document.getElementById('prev-dep').innerText = '₹' + Number(u.depositBalance || 0).toLocaleString('en-IN');
+    }
+
+    window.selectUserForTopup = (phone10) => {
+        document.getElementById('target-phone').value = phone10;
+        const match = allUsers.find(u => u.id === 'user_' + phone10);
+        if (match) showUserPreview(match);
+    };
+
+    window.lookupUserByPhone = async () => {
+        const phone = document.getElementById('target-phone').value.trim();
+        if (phone.length !== 10 || isNaN(phone)) {
+            alert("Enter a valid 10-digit mobile number.");
+            return;
+        }
+        const snap = await getDoc(doc(db, "users", "user_" + phone));
+        if (!snap.exists()) {
+            document.getElementById('user-preview-box').classList.add('hidden');
+            alert("User not found with mobile +91" + phone);
+            return;
+        }
+        showUserPreview({ id: snap.id, ...snap.data() });
+    };
+
+    window.setAmt = (val) => {
+        document.getElementById('add-amount').value = val;
+    };
+
+    window.renderUserDirectory = () => {
+        const q = (document.getElementById('quick-search').value || '').toLowerCase().trim();
+        const container = document.getElementById('user-directory');
+
+        const filtered = allUsers.filter(u =>
+            (u.name || '').toLowerCase().includes(q) ||
+            (u.phone || '').toLowerCase().includes(q) ||
+            (u.referralCode || '').toLowerCase().includes(q)
+        );
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No users found.</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(u => {
+            const rawPhone = (u.phone || '').replace('+91', '').trim();
+            container.innerHTML += `
+            <div class="border border-gray-200 bg-gray-50 rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
+                <div class="min-w-0">
+                    <p class="font-extrabold text-gray-900 truncate">${u.name || 'User'} <span class="text-[10px] text-pink-800 font-bold">(${u.referralCode || '-'})</span></p>
+                    <p class="text-[11px] text-gray-500">${u.phone || '-'}</p>
+                    <p class="text-[10px] text-blue-700 font-bold mt-0.5">Deposit Bal: ₹${Number(u.depositBalance || 0).toLocaleString('en-IN')} • Wallet: ₹${Number(u.balance || 0).toLocaleString('en-IN')}</p>
+                </div>
+                <button type="button" onclick="selectUserForTopup('${rawPhone}')" class="bg-pink-800 hover:bg-pink-900 text-white font-bold px-3 py-1.5 rounded-xl shrink-0">
+                    Select
+                </button>
+            </div>`;
+        });
+    };
+
+    document.getElementById('add-deposit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('target-phone').value.trim();
+        const amt = Number(document.getElementById('add-amount').value);
+        const note = document.getElementById('add-note').value.trim() || "Admin Manual Deposit";
+        const logHistory = document.getElementById('log-history-chk').checked;
+
+        if (phone.length !== 10 || isNaN(phone)) {
+            alert("Please enter a valid 10-digit mobile number.");
+            return;
+        }
+        if (!amt || amt <= 0) {
+            alert("Please enter a valid amount greater than ₹0.");
+            return;
+        }
+
+        const userUid = "user_" + phone;
+        const userRef = doc(db, "users", userUid);
+        const btn = document.getElementById('submit-add-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Adding Funds...</span>';
+
+        try {
+            const snap = await getDoc(userRef);
+            if (!snap.exists()) {
+                alert("User account not found for +91" + phone);
+                return;
+            }
+
+            // Credit both depositBalance (for buying plans) and total wallet balance
+            await updateDoc(userRef, {
+                depositBalance: increment(amt),
+                balance: increment(amt)
+            });
+
+            if (logHistory) {
+                await addDoc(collection(db, "transactions"), {
+                    uid: userUid,
+                    phone: "+91" + phone,
+                    type: "deposit",
+                    amount: amt,
+                    paymentId: note,
+                    method: "admin_deposit",
+                    status: "success",
+                    createdAt: serverTimestamp()
+                });
+            }
+
+            alert(`Success! ₹${amt.toLocaleString('en-IN')} added to ${snap.data().name || phone}'s Deposit Wallet.`);
+            document.getElementById('add-amount').value = '';
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-circle-plus"></i> <span>Add to Deposit Wallet</span>';
+        }
+    });
+</script>
+
+<script type="module" src="./ui-alerts.js"></script>
+</body>
+</html>

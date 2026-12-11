@@ -376,8 +376,9 @@
         // Rule: Only deposited funds can buy plans (Claimed return money cannot buy plans)
         if (availableDeposit < planPrice) {
             closeModal();
-            alert(`Insufficient Deposit Balance (₹${availableDeposit}). Claimed return money cannot be used to buy plans. Please deposit ₹${planPrice} first!`);
-            window.location.href = `recharge.html?amount=${planPrice}&plan=${encodeURIComponent(selectedPlan.name)}`;
+            window.showStyledAlert(`Insufficient Deposit Balance (₹${availableDeposit}). Claimed return money cannot be used to buy plans. Please deposit ₹${planPrice} first!`, () => {
+                window.location.href = `recharge.html?amount=${planPrice}&plan=${encodeURIComponent(selectedPlan.name)}`;
+            });
             return;
         }
 
@@ -422,8 +423,9 @@
             });
 
             closeModal();
-            alert(`${selectedPlan.name} purchased successfully!`);
-            window.location.href = "plan.html";
+            window.showStyledAlert(`${selectedPlan.name} purchased successfully!`, () => {
+                window.location.href = "plan.html";
+            });
         } catch (err) {
             console.error(err);
             alert("Error purchasing plan: " + err.message);
@@ -451,5 +453,6 @@
 
 
 <script type="module" src="./auth-guard.js"></script>
+<script type="module" src="./ui-alerts.js"></script>
 </body>
 </html>

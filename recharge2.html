@@ -365,10 +365,15 @@
             </div>
         </div>
 
-        <!-- Live Auto-Verification Status Strip -->
-        <div class="ip-status-strip" id="qr-live-status">
-            <span class="ip-spinner"></span>
-            <span>Awaiting automatic payment confirmation...</span>
+        <!-- Live Auto-Verification Status Strip + Instant Check -->
+        <div class="ip-status-strip" id="qr-live-status" style="justify-content: space-between;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="ip-spinner"></span>
+                <span id="qr-status-text" style="truncate">Checking payment live...</span>
+            </div>
+            <button type="button" id="manual-verify-btn" onclick="instantVerifyNow()" style="background:#880e4f;color:#fff;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:0;cursor:pointer;flex-shrink:0;">
+                Verify Now
+            </button>
         </div>
 
         <!-- Bottom Direct UPI App Dock -->
@@ -414,6 +419,7 @@
 <script type="module">
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, doc, onSnapshot, updateDoc, increment, collection, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { creditDepositSafely } from "./ui-alerts.js";
 
 // ========== CONFIG (₹1 TEST DEMO) ==========
 const RAZORPAY_KEY_ID = "rzp_live_U8HBwaDel9fDkh";
@@ -532,7 +538,7 @@ closeQrBtn.addEventListener("click", () => {
     message.textContent = "Test payment cancelled. Tap button again to test.";
 });
 
-/* SAVE CONFIRMED TEST DEPOSIT TO FIRESTORE */
+/* SAVE CONFIRMED DEPOSIT TO FIRESTORE AUTOMATICALLY (IDEMPOTENT + REFRESH-SAFE) */
 async function confirmAndCreditDeposit(paymentId, methodLabel) {
     if (depositSaved) return;
     depositSaved = true;
@@ -540,35 +546,28 @@ async function confirmAndCreditDeposit(paymentId, methodLabel) {
 
     qrLiveStatus.style.background = "#d1fae5";
     qrLiveStatus.style.borderColor = "#10b981";
-    qrLiveStatus.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span class="text-emerald-800 font-black">Test Payment Confirmed! Adding ₹' + activeDepositAmount + '...</span>';
+    qrLiveStatus.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span class="text-emerald-800 font-black">Test Payment Confirmed! Adding ₹' + activeDepositAmount + '...</span></div>';
 
     try {
-        await updateDoc(doc(db, "users", uid), {
-            balance: increment(activeDepositAmount),
-            depositBalance: increment(activeDepositAmount)
-        });
-
-        await addDoc(collection(db, "transactions"), {
+        await creditDepositSafely({
             uid: uid,
             phone: userData.phone || ("+91" + savedPhone),
-            type: "deposit",
             amount: activeDepositAmount,
-            paymentId: paymentId || "",
+            paymentId: paymentId,
             method: methodLabel,
-            status: "success",
-            planNote: "₹1 Test Deposit",
-            createdAt: serverTimestamp()
+            planNote: "₹1 Test Deposit"
         });
 
         qrModal.classList.remove("active");
-        alert(`Test Success! ₹${activeDepositAmount} Added to Wallet. Payment ID: ${paymentId}`);
-        window.location.href = "index.html";
+        window.showStyledAlert(`Test Success! ₹${activeDepositAmount} Added to Wallet. Payment ID: ${paymentId}`, () => {
+            window.location.href = "index.html";
+        });
     } catch (err) {
         depositSaved = false;
         console.error("Firestore save failed:", err);
         qrModal.classList.remove("active");
         message.style.color = "#e11d48";
-        message.textContent = "Payment verified (ID: " + paymentId + "), error updating balance: " + err.message;
+        message.textContent = "Payment verified (ID: " + paymentId + "), network error updating balance. Refresh page to auto-credit.";
         resetButton();
     }
 }
@@ -689,6 +688,15 @@ form.addEventListener("submit", async event => {
         }
 
         currentQrId = data.id;
+        localStorage.setItem("investpro_pending_qr", JSON.stringify({
+            qrId: data.id,
+            amount: amount,
+            uid: uid,
+            phone: userData.phone || ("+91" + savedPhone),
+            planNote: "₹1 Test Deposit",
+            method: "razorpay_test_qr",
+            createdAt: Date.now()
+        }));
         $("modal-payable-amt").textContent = "₹" + amount.toLocaleString('en-IN') + ".00";
         qrImageBox.innerHTML = "";
         qrImageBox.classList.remove("ip-qr-generated");
@@ -741,7 +749,14 @@ form.addEventListener("submit", async event => {
 
         qrLiveStatus.style.background = "rgba(255, 255, 255, 0.9)";
         qrLiveStatus.style.borderColor = "#f48fb1";
-        qrLiveStatus.innerHTML = '<span class="ip-spinner"></span><span>Awaiting automatic payment confirmation...</span>';
+        qrLiveStatus.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="ip-spinner"></span>
+                <span id="qr-status-text">Checking payment live...</span>
+            </div>
+            <button type="button" id="manual-verify-btn" onclick="instantVerifyNow()" style="background:#880e4f;color:#fff;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;border:0;cursor:pointer;flex-shrink:0;">
+                Verify Now
+            </button>`;
         qrModal.classList.add("active");
 
         stopTimers();
@@ -758,7 +773,7 @@ form.addEventListener("submit", async event => {
             if (secondsLeft <= 0) {
                 closeQrModal();
                 message.style.color = "#e11d48";
-                message.textContent = "QR session expired. Tap button to generate a fresh QR.";
+                message.textContent = "QR session expired after 10 minutes. Tap button to generate a fresh QR.";
                 return;
             }
             const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -766,19 +781,46 @@ form.addEventListener("submit", async event => {
             timerEl.textContent = `${m}:${s}`;
         }, 1000);
 
-        pollTimer = setInterval(async () => {
-            if (!currentQrId || depositSaved) return;
+        let checkingNow = false;
+        window.instantVerifyNow = async (silent = false) => {
+            if (!currentQrId || depositSaved || checkingNow) return;
+            checkingNow = true;
+            const statusTxt = document.getElementById("qr-status-text");
+            const vBtn = document.getElementById("manual-verify-btn");
+            if (!silent && statusTxt) statusTxt.textContent = "Verifying with Razorpay...";
+            if (!silent && vBtn) vBtn.textContent = "Checking...";
             try {
                 const checkRes = await fetch(
-                    WORKER_URL + "/check-qr?qr_id=" + encodeURIComponent(currentQrId)
+                    WORKER_URL + "/check-qr?qr_id=" + encodeURIComponent(currentQrId) + "&t=" + Date.now()
                 );
                 const checkData = await checkRes.json();
 
-                if (checkData.paid) {
+                if (checkData && checkData.paid) {
                     await confirmAndCreditDeposit(currentQrId, "razorpay_test_qr");
+                } else if (!silent) {
+                    if (statusTxt) statusTxt.textContent = "Not received yet, auto-checking...";
                 }
-            } catch (e) {}
-        }, 3000);
+            } catch (e) {
+                if (!silent && statusTxt) statusTxt.textContent = "Retrying verification...";
+            } finally {
+                checkingNow = false;
+                if (vBtn && !depositSaved) vBtn.textContent = "Verify Now";
+            }
+        };
+
+        // Instant check the exact moment user returns from PhonePe / GPay / Paytm app
+        const onAppReturn = () => {
+            if (document.visibilityState === "visible" && currentQrId && !depositSaved) {
+                window.instantVerifyNow(true);
+            }
+        };
+        document.addEventListener("visibilitychange", onAppReturn);
+        window.addEventListener("focus", () => window.instantVerifyNow(true));
+
+        // Fast 1.5-second live polling
+        pollTimer = setInterval(() => {
+            window.instantVerifyNow(true);
+        }, 1500);
 
     } catch (err) {
         console.error("Dynamic QR error:", err);

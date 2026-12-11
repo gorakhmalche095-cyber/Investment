@@ -17,6 +17,9 @@
             <p class="text-xs text-pink-200">Manage Users, Withdrawals, Plans & Deposits</p>
         </div>
         <div class="flex items-center gap-2">
+            <a href="wallet-admin.html" class="bg-amber-400 text-pink-950 text-xs font-extrabold px-4 py-2 rounded-full shadow-xs">
+                + Add Deposit Wallet
+            </a>
             <a href="index.html" target="_blank" class="bg-white text-pink-900 text-xs font-extrabold px-4 py-2 rounded-full shadow-xs">
                 Open Live App ↗
             </a>
@@ -214,6 +217,45 @@
             <button onclick="closeTerminateModal()" class="w-1/2 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
             <button id="confirm-term-btn" onclick="confirmTerminateUser()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">
                 Confirm Terminate
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- REJECT WITHDRAWAL MODAL (WITH REMARK) -->
+<div id="reject-wd-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-black text-rose-700 text-base">
+                <i class="fa-solid fa-circle-xmark mr-1"></i> Reject Withdrawal & Refund
+            </h3>
+            <button onclick="closeRejectModal()" class="text-gray-400 hover:text-gray-700 text-lg">✕</button>
+        </div>
+
+        <div class="py-4 space-y-3 text-xs">
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                <p class="font-bold text-gray-900" id="rej-wd-user">User Name</p>
+                <p class="text-rose-700 font-extrabold mt-0.5" id="rej-wd-amount">Amount: ₹0 (Will be refunded to wallet)</p>
+            </div>
+
+            <div>
+                <label class="font-bold text-gray-700 block mb-1">Rejection Remark (Visible to User) *</label>
+                <textarea id="rej-remark-input" rows="3" placeholder="e.g. Invalid UPI ID / Minimum 2 plans required / Bank server issue..." class="w-full border-2 border-rose-200 rounded-xl p-3 text-xs focus:outline-none focus:border-rose-600"></textarea>
+            </div>
+
+            <!-- Quick Remark Chips -->
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setRejectRemark('Invalid UPI ID or Bank details')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Invalid UPI ID</button>
+                <button type="button" onclick="setRejectRemark('Minimum 2 active plans required for withdrawal')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Min 2 Plans Required</button>
+                <button type="button" onclick="setRejectRemark('UPI daily limit exceeded, try another UPI')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">UPI Limit Issue</button>
+            </div>
+        </div>
+
+        <div class="flex gap-2 mt-2">
+            <button onclick="closeRejectModal()" class="w-1/2 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+            <button id="confirm-rej-btn" onclick="confirmRejectWithdraw()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">
+                Confirm Reject & Refund
             </button>
         </div>
     </div>
@@ -490,20 +532,26 @@
             withdrawals.forEach(w => {
                 const st = (w.status || 'pending').toLowerCase();
                 let actions = '';
+                const safeUser = (w.userName || w.holderName || 'User').replace(/'/g, "\\'");
                 if (st === 'pending') {
                     actions = `
                         <button onclick="approveWithdraw('${w.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Approve Paid</button>
-                        <button onclick="rejectWithdraw('${w.id}', '${w.uid}', ${w.amount})" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reject & Refund</button>
+                        <button onclick="openRejectModal('${w.id}', '${w.uid}', ${w.amount}, '${safeUser}')" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reject & Refund</button>
                     `;
                 } else {
                     actions = `<span class="text-xs font-extrabold uppercase ${st === 'paid' || st === 'success' ? 'text-emerald-600' : 'text-rose-600'}">${st}</span>`;
                 }
+
+                const remarkLine = (st === 'rejected' && w.remark)
+                    ? `<p class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 mt-1.5"><strong>Remark:</strong> ${w.remark}</p>`
+                    : '';
 
                 wdContainer.innerHTML += `
                 <div class="border rounded-2xl p-4 bg-gray-50 flex flex-wrap justify-between items-center gap-3">
                     <div>
                         <p class="font-black text-base text-gray-900">₹${Number(w.amount).toLocaleString('en-IN')} <span class="text-xs font-semibold text-gray-500">(${w.userName || w.holderName || 'User'} • ${w.phone || ''})</span></p>
                         <p class="text-xs text-pink-800 font-bold mt-0.5">UPI: ${w.upiId || '-'} ${w.bankAcc ? `| Acc: ${w.bankAcc} (${w.bankIfsc})` : ''}</p>
+                        ${remarkLine}
                     </div>
                     <div class="flex items-center gap-2">${actions}</div>
                 </div>`;
@@ -535,14 +583,60 @@
         }
     };
 
-    window.rejectWithdraw = async (txId, userUid, amount) => {
-        if (confirm("Reject withdrawal and refund ₹" + amount + " back to user's wallet?")) {
-            await updateDoc(doc(db, "transactions", txId), { status: "rejected" });
+    let targetRejectWd = null;
+
+    window.openRejectModal = (txId, userUid, amount, userName) => {
+        targetRejectWd = { txId, userUid, amount: Number(amount) };
+        document.getElementById('rej-wd-user').innerText = `User: ${userName}`;
+        document.getElementById('rej-wd-amount').innerText = `Amount: ₹${Number(amount).toLocaleString('en-IN')} (Will be refunded to wallet)`;
+        document.getElementById('rej-remark-input').value = '';
+        const modal = document.getElementById('reject-wd-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.closeRejectModal = () => {
+        const modal = document.getElementById('reject-wd-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        targetRejectWd = null;
+    };
+
+    window.setRejectRemark = (text) => {
+        document.getElementById('rej-remark-input').value = text;
+    };
+
+    window.confirmRejectWithdraw = async () => {
+        if (!targetRejectWd) return;
+        const remark = document.getElementById('rej-remark-input').value.trim();
+        if (!remark) {
+            alert("Please enter a rejection remark first!");
+            return;
+        }
+
+        const btn = document.getElementById('confirm-rej-btn');
+        btn.disabled = true;
+        btn.innerText = "Rejecting...";
+
+        try {
+            const { txId, userUid, amount } = targetRejectWd;
+            await updateDoc(doc(db, "transactions", txId), {
+                status: "rejected",
+                remark: remark,
+                rejectedAt: serverTimestamp()
+            });
             if (userUid) {
                 await updateDoc(doc(db, "users", userUid), {
-                    balance: increment(Number(amount))
+                    balance: increment(amount)
                 });
             }
+            alert("Withdrawal rejected with remark & ₹" + amount + " refunded to user!");
+            closeRejectModal();
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Confirm Reject & Refund";
         }
     };
 
@@ -601,5 +695,6 @@
     };
 </script>
 
+<script type="module" src="./ui-alerts.js"></script>
 </body>
 </html>

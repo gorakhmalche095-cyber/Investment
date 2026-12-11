@@ -175,6 +175,7 @@
     const uid = localStorage.getItem('investpro_uid');
     const savedPhone = localStorage.getItem('investpro_phone') || "";
     const MIN_WITHDRAW = 100;
+    const MIN_PLANS_REQUIRED = 2;
 
     if (!uid) {
         window.location.href = "login.html";
@@ -182,6 +183,7 @@
 
     let userData = {};
     let withdrawableAmt = 0;
+    let purchasedPlansCount = 0;
 
     if (uid) {
         onSnapshot(doc(db, "users", uid), (snap) => {
@@ -219,6 +221,12 @@
             }
         });
 
+        // Live Listener for Purchased Plans Count
+        const plansQ = query(collection(db, "user_plans"), where("uid", "==", uid));
+        onSnapshot(plansQ, (snap) => {
+            purchasedPlansCount = snap.size;
+        });
+
         // Recent withdrawals listener
         const q = query(collection(db, "transactions"), where("uid", "==", uid), where("type", "==", "withdraw"));
         onSnapshot(q, (snapshot) => {
@@ -234,19 +242,33 @@
             items.forEach(tx => {
                 const st = (tx.status || 'pending').toLowerCase();
                 let badge = `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Pending</span>`;
+                let remarkHtml = '';
                 if (st === 'success' || st === 'paid') {
                     badge = `<span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Paid ✓</span>`;
                 } else if (st === 'rejected') {
                     badge = `<span class="bg-rose-100 text-rose-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Rejected</span>`;
+                    if (tx.remark) {
+                        remarkHtml = `<p class="text-[10px] text-rose-600 font-semibold mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Remark: ${tx.remark}</p>`;
+                    }
                 }
 
+                const fullRemarkBox = (st === 'rejected' && tx.remark)
+                    ? `<div class="mt-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-[11px] text-rose-700 leading-snug break-words">
+                         <span class="font-extrabold uppercase text-[9px] text-rose-800 block mb-0.5">Rejection Remark:</span>
+                         ${tx.remark}
+                       </div>`
+                    : '';
+
                 listEl.innerHTML += `
-                <div class="glass-panel rounded-2xl p-3 flex justify-between items-center text-xs">
-                    <div>
-                        <p class="font-bold text-gray-900">-₹${Number(tx.amount).toLocaleString('en-IN')}</p>
-                        <p class="text-[10px] text-gray-500">To: ${tx.upiId || 'Bank'}</p>
+                <div class="glass-panel rounded-2xl p-3 text-xs">
+                    <div class="flex justify-between items-center">
+                        <div class="min-w-0 pr-2">
+                            <p class="font-bold text-gray-900">-₹${Number(tx.amount).toLocaleString('en-IN')}</p>
+                            <p class="text-[10px] text-gray-500">To: ${tx.upiId || 'Bank'}</p>
+                        </div>
+                        <div class="shrink-0">${badge}</div>
                     </div>
-                    ${badge}
+                    ${fullRemarkBox}
                 </div>`;
             });
         });
@@ -271,6 +293,11 @@
         const bankAcc = document.getElementById('bank-acc').value.trim();
         const bankIfsc = document.getElementById('bank-ifsc').value.trim().toUpperCase();
 
+        if (purchasedPlansCount < MIN_PLANS_REQUIRED) {
+            showStatus(`Minimum 2 purchased plans required for withdrawal! You currently have ${purchasedPlansCount} plan(s).`);
+            alert(`Withdrawal Locked! You need at least 2 purchased plans to withdraw. You currently have ${purchasedPlansCount} plan(s).`);
+            return;
+        }
         if (!amt || amt < MIN_WITHDRAW) {
             showStatus("Minimum withdrawal amount is ₹100.");
             return;
@@ -323,5 +350,6 @@
 
 
 <script type="module" src="./auth-guard.js"></script>
+<script type="module" src="./ui-alerts.js"></script>
 </body>
 </html>
