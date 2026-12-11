@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestPro - Master Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans pb-12">
+
+<div class="max-w-5xl mx-auto p-4 md:p-6">
+    <!-- Top Admin Header -->
+    <div class="bg-gradient-to-r from-pink-900 to-rose-700 text-white p-5 rounded-3xl shadow-md mb-6 flex flex-wrap justify-between items-center gap-3">
+        <div>
+            <h1 class="text-xl font-black">InvestPro Master Admin</h1>
+            <p class="text-xs text-pink-200">Manage Users, Withdrawals, Plans & Deposits</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="index.html" target="_blank" class="bg-white text-pink-900 text-xs font-extrabold px-4 py-2 rounded-full shadow-xs">
+                Open Live App ↗
+            </a>
+        </div>
+    </div>
+
+    <!-- Top Quick Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-100">
+            <span class="text-[11px] font-bold text-gray-400 uppercase">Total Users</span>
+            <h3 id="stat-users" class="text-2xl font-black text-gray-900 mt-1">0</h3>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-100">
+            <span class="text-[11px] font-bold text-gray-400 uppercase">Pending Withdrawals</span>
+            <h3 id="stat-pending-wd" class="text-2xl font-black text-amber-600 mt-1">0</h3>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-100">
+            <span class="text-[11px] font-bold text-gray-400 uppercase">Total Deposits</span>
+            <h3 id="stat-total-dep" class="text-2xl font-black text-emerald-600 mt-1">₹0</h3>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-100">
+            <span class="text-[11px] font-bold text-gray-400 uppercase">Active Plans</span>
+            <h3 id="stat-plans" class="text-2xl font-black text-pink-800 mt-1">0</h3>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-xs grid grid-cols-4 gap-1.5 mb-6 text-center">
+        <button onclick="switchSection('users', this)" class="nav-tab bg-pink-800 text-white py-2.5 rounded-xl text-xs font-extrabold transition">
+            <i class="fa-solid fa-users mr-1"></i> Users
+        </button>
+        <button onclick="switchSection('withdrawals', this)" class="nav-tab text-gray-600 hover:bg-gray-100 py-2.5 rounded-xl text-xs font-extrabold transition">
+            <i class="fa-solid fa-money-bill-transfer mr-1"></i> Withdrawals
+        </button>
+        <button onclick="switchSection('plans', this)" class="nav-tab text-gray-600 hover:bg-gray-100 py-2.5 rounded-xl text-xs font-extrabold transition">
+            <i class="fa-solid fa-box-open mr-1"></i> Plans
+        </button>
+        <button onclick="switchSection('deposits', this)" class="nav-tab text-gray-600 hover:bg-gray-100 py-2.5 rounded-xl text-xs font-extrabold transition">
+            <i class="fa-solid fa-qrcode mr-1"></i> Deposits
+        </button>
+    </div>
+
+    <!-- ==========================================
+         SECTION 1: USERS MANAGEMENT (NEWEST FIRST)
+         ========================================== -->
+    <div id="sec-users" class="admin-sec">
+        <div class="bg-white p-5 rounded-3xl shadow-sm">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div>
+                    <h2 class="font-extrabold text-gray-900 text-base">Registered Users (Newest First)</h2>
+                    <p class="text-xs text-gray-400">Latest joined users appear at the top. Terminate or restore accounts anytime.</p>
+                </div>
+                <input type="text" id="user-search" oninput="renderUsers()" placeholder="Search name, phone or ID..." class="border border-gray-200 rounded-xl px-3.5 py-2 text-xs w-full md:w-64 focus:outline-none focus:border-pink-700">
+            </div>
+
+            <div id="users-list" class="space-y-3">
+                <p class="text-xs text-gray-400 text-center py-6">Loading users...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         SECTION 2: WITHDRAWAL REQUESTS
+         ========================================== -->
+    <div id="sec-withdrawals" class="admin-sec hidden">
+        <div class="bg-white p-5 rounded-3xl shadow-sm">
+            <h2 class="font-extrabold text-gray-900 text-base mb-4">User Withdrawal Requests (Newest First)</h2>
+            <div id="withdrawals-list" class="space-y-3">
+                <p class="text-xs text-gray-400 text-center py-6">Loading withdrawals...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         SECTION 3: PLANS MANAGER
+         ========================================== -->
+    <div id="sec-plans" class="admin-sec hidden">
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white p-5 rounded-3xl shadow-sm">
+                <h2 class="font-extrabold text-gray-900 text-base mb-4">Add New Investment Plan</h2>
+                <form id="plan-form" class="space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold text-gray-600">Plan Name</label>
+                        <input type="text" id="p-name" placeholder="e.g. Amul Milk Plan" required class="w-full border rounded-xl p-2.5 mt-1">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold text-gray-600">Price (₹)</label>
+                            <input type="number" id="p-price" placeholder="1000" required class="w-full border rounded-xl p-2.5 mt-1">
+                        </div>
+                        <div>
+                            <label class="font-bold text-gray-600">Daily Income (₹)</label>
+                            <input type="number" id="p-daily" placeholder="120" required class="w-full border rounded-xl p-2.5 mt-1">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="font-bold text-gray-600">Cycle (Days)</label>
+                            <input type="number" id="p-cycle" placeholder="30" required class="w-full border rounded-xl p-2.5 mt-1">
+                        </div>
+                        <div>
+                            <label class="font-bold text-gray-600">Badge Tag</label>
+                            <input type="text" id="p-tag" value="Popular" placeholder="Popular / VIP" class="w-full border rounded-xl p-2.5 mt-1">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-600">Product Image URL</label>
+                        <input type="url" id="p-img" placeholder="https://example.com/product.png" required class="w-full border rounded-xl p-2.5 mt-1">
+                    </div>
+                    <button type="submit" class="w-full bg-pink-800 hover:bg-pink-900 text-white font-bold py-3 rounded-xl shadow">
+                        + Publish Plan to App
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white p-5 rounded-3xl shadow-sm">
+                <h2 class="font-extrabold text-gray-900 text-base mb-4">Published Plans</h2>
+                <div id="admin-plans-list" class="space-y-3 max-h-[430px] overflow-y-auto">
+                    <p class="text-xs text-gray-400">Loading plans...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         SECTION 4: DEPOSIT LOGS
+         ========================================== -->
+    <div id="sec-deposits" class="admin-sec hidden">
+        <div class="bg-white p-5 rounded-3xl shadow-sm">
+            <h2 class="font-extrabold text-gray-900 text-base mb-4">Verified QR Deposits (Newest First)</h2>
+            <div id="deposits-list" class="space-y-2.5">
+                <p class="text-xs text-gray-400 text-center py-6">Loading deposits...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TERMINATE USER MODAL (WITH CUSTOM REASON) -->
+<div id="terminate-modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="font-black text-rose-700 text-base">
+                <i class="fa-solid fa-ban mr-1"></i> Terminate User Account
+            </h3>
+            <button onclick="closeTerminateModal()" class="text-gray-400 hover:text-gray-700 text-lg">✕</button>
+        </div>
+
+        <div class="py-4 space-y-3 text-xs">
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                <p class="font-bold text-gray-900" id="term-user-name">User Name</p>
+                <p class="text-gray-600 mt-0.5" id="term-user-phone">+91 XXXXXXXXXX</p>
+            </div>
+
+            <div>
+                <label class="font-bold text-gray-700 block mb-1">Termination Reason *</label>
+                <textarea id="term-reason-input" rows="3" placeholder="e.g. Multiple fake accounts detected / Fraudulent activity / Policy violation..." class="w-full border-2 border-rose-200 rounded-xl p-3 text-xs focus:outline-none focus:border-rose-600"></textarea>
+            </div>
+
+            <!-- Quick Reason Chips -->
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setReason('Multiple accounts / Referral abuse')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Multiple Accounts</button>
+                <button type="button" onclick="setReason('Fake payment / Invalid UTR attempt')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Fake Payment</button>
+                <button type="button" onclick="setReason('Suspicious activity / Terms violated')" class="bg-gray-100 hover:bg-rose-100 text-gray-700 px-2.5 py-1 rounded-lg text-[10px] font-bold">Terms Violated</button>
+            </div>
+        </div>
+
+        <div class="flex gap-2 mt-2">
+            <button onclick="closeTerminateModal()" class="w-1/2 py-2.5 rounded-xl border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+            <button id="confirm-term-btn" onclick="confirmTerminateUser()" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">
+                Confirm Terminate
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, increment, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let allUsers = [];
+    let targetTerminateUid = null;
+
+    // Tab Switcher
+    window.switchSection = (secName, btnEl) => {
+        document.querySelectorAll('.admin-sec').forEach(s => s.classList.add('hidden'));
+        document.getElementById('sec-' + secName).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach(b => {
+            b.className = "nav-tab text-gray-600 hover:bg-gray-100 py-2.5 rounded-xl text-xs font-extrabold transition";
+        });
+        btnEl.className = "nav-tab bg-pink-800 text-white py-2.5 rounded-xl text-xs font-extrabold transition";
+    };
+
+    // ==========================================
+    // 1. USERS LISTENER (SORTED NEWEST FIRST)
+    // ==========================================
+    onSnapshot(collection(db, "users"), (snapshot) => {
+        allUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // Sort Newest First by createdAt timestamp
+        allUsers.sort((a, b) => {
+            const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+            return tB - tA;
+        });
+
+        document.getElementById('stat-users').innerText = allUsers.length;
+        renderUsers();
+    });
+
+    window.renderUsers = () => {
+        const search = (document.getElementById('user-search').value || "").toLowerCase().trim();
+        const container = document.getElementById('users-list');
+
+        const filtered = allUsers.filter(u =>
+            (u.name || "").toLowerCase().includes(search) ||
+            (u.phone || "").toLowerCase().includes(search) ||
+            (u.referralCode || "").toLowerCase().includes(search)
+        );
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No users found.</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(u => {
+            const joinedDate = u.createdAt?.toDate
+                ? u.createdAt.toDate().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + " " + u.createdAt.toDate().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+                : "Recent";
+
+            const isTerminated = Boolean(u.terminated);
+
+            const statusBadge = isTerminated
+                ? `<span class="bg-rose-100 text-rose-700 text-[10px] font-black px-2.5 py-0.5 rounded-full">TERMINATED</span>`
+                : `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded-full">ACTIVE</span>`;
+
+            const reasonBanner = isTerminated
+                ? `<div class="mt-2 bg-rose-50 border border-rose-200 text-rose-800 text-[11px] px-3 py-1.5 rounded-xl">
+                     <strong>Reason:</strong> ${u.terminationReason || 'Terminated by Admin'}
+                   </div>`
+                : '';
+
+            const actionBtn = isTerminated
+                ? `<button onclick="unblockUser('${u.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                     Restore User
+                   </button>`
+                : `<button onclick="openTerminateModal('${u.id}', '${(u.name || 'User').replace(/'/g, "\\'")}', '${u.phone || ''}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                     Terminate
+                   </button>`;
+
+            container.innerHTML += `
+            <div class="border ${isTerminated ? 'border-rose-300 bg-rose-50/30' : 'border-gray-200 bg-gray-50/60'} rounded-2xl p-4">
+                <div class="flex flex-wrap justify-between items-start gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-extrabold text-gray-900 text-sm">${u.name || 'Unnamed User'}</h4>
+                            ${statusBadge}
+                            <span class="text-[10px] bg-pink-100 text-pink-800 font-bold px-2 py-0.5 rounded">${u.referralCode || '-'}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mt-1 font-semibold">
+                            <i class="fa-solid fa-phone text-[10px] text-gray-400 mr-1"></i>${u.phone || '-'} 
+                            <span class="text-gray-300 mx-1.5">|</span> 
+                            <span class="text-gray-400 font-normal">Joined: ${joinedDate}</span>
+                        </p>
+                        <div class="flex flex-wrap gap-3 mt-2 text-[11px]">
+                            <span class="bg-white border px-2.5 py-1 rounded-lg">Wallet: <strong class="text-pink-800">₹${Number(u.balance || 0).toLocaleString('en-IN')}</strong></span>
+                            <span class="bg-white border px-2.5 py-1 rounded-lg">Deposit Bal: <strong class="text-blue-700">₹${Number(u.depositBalance || 0).toLocaleString('en-IN')}</strong></span>
+                            <span class="bg-white border px-2.5 py-1 rounded-lg">Invested: <strong class="text-emerald-700">₹${Number(u.totalInvested || 0).toLocaleString('en-IN')}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        ${actionBtn}
+                    </div>
+                </div>
+                ${reasonBanner}
+            </div>`;
+        });
+    };
+
+    // Terminate Modal Functions
+    window.openTerminateModal = (uid, name, phone) => {
+        targetTerminateUid = uid;
+        document.getElementById('term-user-name').innerText = name;
+        document.getElementById('term-user-phone').innerText = phone;
+        document.getElementById('term-reason-input').value = '';
+        const modal = document.getElementById('terminate-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.closeTerminateModal = () => {
+        const modal = document.getElementById('terminate-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        targetTerminateUid = null;
+    };
+
+    window.setReason = (text) => {
+        document.getElementById('term-reason-input').value = text;
+    };
+
+    window.confirmTerminateUser = async () => {
+        if (!targetTerminateUid) return;
+        const reason = document.getElementById('term-reason-input').value.trim();
+        if (!reason) {
+            alert("Please enter a termination reason first!");
+            return;
+        }
+
+        const btn = document.getElementById('confirm-term-btn');
+        btn.disabled = true;
+        btn.innerText = "Terminating...";
+
+        try {
+            await updateDoc(doc(db, "users", targetTerminateUid), {
+                terminated: true,
+                terminationReason: reason,
+                terminatedAt: serverTimestamp()
+            });
+            alert("User account terminated successfully!");
+            closeTerminateModal();
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Confirm Terminate";
+        }
+    };
+
+    window.unblockUser = async (uid) => {
+        if (confirm("Restore and unblock this user account?")) {
+            await updateDoc(doc(db, "users", uid), {
+                terminated: false,
+                terminationReason: ""
+            });
+            alert("User restored!");
+        }
+    };
+
+    // ==========================================
+    // 2. WITHDRAWALS & DEPOSITS LISTENER
+    // ==========================================
+    onSnapshot(collection(db, "transactions"), (snapshot) => {
+        const txs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        txs.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+        const withdrawals = txs.filter(t => t.type === 'withdraw');
+        const deposits = txs.filter(t => t.type === 'deposit');
+
+        const pendingCount = withdrawals.filter(w => (w.status || 'pending') === 'pending').length;
+        const totalDepSum = deposits.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+
+        document.getElementById('stat-pending-wd').innerText = pendingCount;
+        document.getElementById('stat-total-dep').innerText = "₹" + totalDepSum.toLocaleString('en-IN');
+
+        // Render Withdrawals
+        const wdContainer = document.getElementById('withdrawals-list');
+        if (withdrawals.length === 0) {
+            wdContainer.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No withdrawal requests yet.</p>';
+        } else {
+            wdContainer.innerHTML = '';
+            withdrawals.forEach(w => {
+                const st = (w.status || 'pending').toLowerCase();
+                let actions = '';
+                if (st === 'pending') {
+                    actions = `
+                        <button onclick="approveWithdraw('${w.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Approve Paid</button>
+                        <button onclick="rejectWithdraw('${w.id}', '${w.uid}', ${w.amount})" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold px-3 py-1.5 rounded-lg">Reject & Refund</button>
+                    `;
+                } else {
+                    actions = `<span class="text-xs font-extrabold uppercase ${st === 'paid' || st === 'success' ? 'text-emerald-600' : 'text-rose-600'}">${st}</span>`;
+                }
+
+                wdContainer.innerHTML += `
+                <div class="border rounded-2xl p-4 bg-gray-50 flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <p class="font-black text-base text-gray-900">₹${Number(w.amount).toLocaleString('en-IN')} <span class="text-xs font-semibold text-gray-500">(${w.userName || w.holderName || 'User'} • ${w.phone || ''})</span></p>
+                        <p class="text-xs text-pink-800 font-bold mt-0.5">UPI: ${w.upiId || '-'} ${w.bankAcc ? `| Acc: ${w.bankAcc} (${w.bankIfsc})` : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2">${actions}</div>
+                </div>`;
+            });
+        }
+
+        // Render Deposits
+        const depContainer = document.getElementById('deposits-list');
+        if (deposits.length === 0) {
+            depContainer.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No deposits yet.</p>';
+        } else {
+            depContainer.innerHTML = '';
+            deposits.forEach(d => {
+                depContainer.innerHTML += `
+                <div class="border rounded-2xl p-3.5 bg-gray-50 flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-extrabold text-gray-900">+₹${Number(d.amount).toLocaleString('en-IN')} <span class="text-gray-500 font-normal">(${d.phone || d.uid})</span></p>
+                        <p class="text-[11px] text-gray-400">Payment ID: ${d.paymentId || '-'}</p>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-1 rounded-full text-[10px]">Verified</span>
+                </div>`;
+            });
+        }
+    });
+
+    window.approveWithdraw = async (txId) => {
+        if (confirm("Mark this withdrawal as Paid?")) {
+            await updateDoc(doc(db, "transactions", txId), { status: "paid" });
+        }
+    };
+
+    window.rejectWithdraw = async (txId, userUid, amount) => {
+        if (confirm("Reject withdrawal and refund ₹" + amount + " back to user's wallet?")) {
+            await updateDoc(doc(db, "transactions", txId), { status: "rejected" });
+            if (userUid) {
+                await updateDoc(doc(db, "users", userUid), {
+                    balance: increment(Number(amount))
+                });
+            }
+        }
+    };
+
+    // ==========================================
+    // 3. PLANS MANAGER
+    // ==========================================
+    document.getElementById('plan-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const price = Number(document.getElementById('p-price').value);
+        const daily = Number(document.getElementById('p-daily').value);
+        const cycle = Number(document.getElementById('p-cycle').value);
+
+        await addDoc(collection(db, "plans"), {
+            name: document.getElementById('p-name').value.trim(),
+            price,
+            daily,
+            cycle,
+            total: daily * cycle,
+            tag: document.getElementById('p-tag').value.trim() || "Popular",
+            img: document.getElementById('p-img').value.trim()
+        });
+        alert("Plan Published!");
+        e.target.reset();
+    });
+
+    onSnapshot(collection(db, "plans"), (snapshot) => {
+        document.getElementById('stat-plans').innerText = snapshot.size;
+        const list = document.getElementById('admin-plans-list');
+        if (snapshot.empty) {
+            list.innerHTML = '<p class="text-xs text-gray-400">No plans published yet.</p>';
+            return;
+        }
+        list.innerHTML = '';
+        snapshot.forEach(docSnap => {
+            const p = docSnap.data();
+            list.innerHTML += `
+            <div class="border rounded-2xl p-3 bg-gray-50 flex justify-between items-center text-xs">
+                <div>
+                    <h4 class="font-bold text-gray-900">${p.name} <span class="text-[10px] bg-pink-100 text-pink-800 px-2 py-0.5 rounded">${p.tag}</span></h4>
+                    <p class="text-gray-500 mt-0.5">₹${p.price} • Daily ₹${p.daily} • ${p.cycle} Days</p>
+                </div>
+                <button onclick="deletePlan('${docSnap.id}')" class="bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white font-bold px-3 py-1.5 rounded-lg transition">Delete</button>
+            </div>`;
+        });
+    });
+
+    window.deletePlan = async (id) => {
+        if (confirm("Delete this plan from app?")) {
+            await deleteDoc(doc(db, "plans", id));
+        }
+    };
+</script>
+
+</body>
+</html>

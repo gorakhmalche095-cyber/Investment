@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - Withdraw Funds</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 40px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .wallet-banner {
+            background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);
+            border-radius: 22px;
+            box-shadow: 0 10px 20px rgba(136, 14, 79, 0.22);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .btn-maroon {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-maroon:active {
+            transform: scale(0.98);
+        }
+        .btn-maroon:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex justify-between items-center px-4 pt-4 pb-2">
+        <div class="flex items-center gap-2.5">
+            <a href="index.html" class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-pink-800 border border-pink-100">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </a>
+            <div>
+                <h1 class="font-extrabold text-gray-900 text-lg leading-none">Withdraw</h1>
+                <p class="text-[11px] text-gray-500 mt-0.5">Instant Bank / UPI Payout</p>
+            </div>
+        </div>
+        <a href="history.html" class="bg-white text-pink-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-pink-100">
+            History
+        </a>
+    </header>
+
+    <!-- Withdrawable Balance Card -->
+    <section class="px-4 mt-2">
+        <div class="wallet-banner p-4 text-white">
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="text-[11px] text-pink-100">Withdrawable Balance (Returns + Bonus)</span>
+                    <h2 id="withdrawable-balance" class="text-2xl font-black mt-0.5">₹0.00</h2>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex justify-between text-[11px] text-pink-100">
+                <span>Total Wallet: <strong id="total-wallet" class="text-white">₹0</strong></span>
+                <span>Deposit Locked: <strong id="deposit-locked" class="text-amber-300">₹0</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Withdrawal Form -->
+    <section class="px-4 mt-4">
+        <form id="withdraw-form" class="glass-panel rounded-3xl p-5 shadow-md space-y-3.5">
+            <div>
+                <div class="flex justify-between items-center">
+                    <label class="text-xs font-bold text-gray-700">Withdraw Amount (Min ₹100)</label>
+                    <button type="button" onclick="withdrawAll()" class="text-[11px] font-extrabold text-pink-800 underline">
+                        Withdraw Max
+                    </button>
+                </div>
+                <div class="flex items-center mt-1.5 border-2 border-pink-200 rounded-2xl bg-pink-50/40 px-3.5 py-2.5 focus-within:border-pink-800">
+                    <span class="text-xl font-black text-pink-800 mr-2">₹</span>
+                    <input type="number" id="withdraw-amount" min="100" placeholder="100" required class="w-full text-xl font-black text-gray-900 bg-transparent focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-gray-700">Account Holder Name *</label>
+                <input type="text" id="holder-name" placeholder="Enter your full name" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs font-semibold focus:outline-none focus:border-pink-700 bg-pink-50/20">
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-gray-700">UPI ID (PhonePe / GPay / Paytm) *</label>
+                <input type="text" id="upi-id" placeholder="e.g. 9876543210@ybl" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-pink-200 text-xs font-semibold focus:outline-none focus:border-pink-700 bg-pink-50/20">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="text-[11px] font-bold text-gray-600">Bank Acc (Optional)</label>
+                    <input type="text" id="bank-acc" placeholder="Account No." class="w-full mt-1 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:border-pink-700 bg-pink-50/20">
+                </div>
+                <div>
+                    <label class="text-[11px] font-bold text-gray-600">IFSC (Optional)</label>
+                    <input type="text" id="bank-ifsc" placeholder="SBIN0001234" class="w-full mt-1 px-3 py-2 rounded-xl border border-pink-200 text-xs uppercase focus:outline-none focus:border-pink-700 bg-pink-50/20">
+                </div>
+            </div>
+
+            <button type="submit" id="withdraw-btn" class="w-full btn-maroon text-white font-bold py-3.5 rounded-full text-sm shadow-md mt-2 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Submit Withdrawal Request</span>
+            </button>
+
+            <p id="status-msg" class="text-center text-xs font-bold mt-2 hidden"></p>
+        </form>
+    </section>
+
+    <!-- Withdrawal Rules -->
+    <section class="px-4 mt-4">
+        <div class="glass-panel rounded-2xl p-4 text-[11px] text-gray-600 space-y-1">
+            <h4 class="font-bold text-gray-800 text-xs mb-1">Withdrawal Rules:</h4>
+            <p>• Minimum withdrawal amount is <strong>₹100</strong>.</p>
+            <p>• Only claimed plan returns & referral bonus can be withdrawn.</p>
+            <p>• Payouts are processed directly to your UPI/Bank within 1–24 hours.</p>
+        </div>
+    </section>
+
+    <!-- Recent Withdrawals -->
+    <section class="px-4 mt-4">
+        <h3 class="font-bold text-gray-800 text-sm mb-2">Recent Withdrawals</h3>
+        <div id="withdraw-history" class="space-y-2">
+            <p class="text-xs text-gray-400 text-center py-3">Loading withdrawals...</p>
+        </div>
+    </section>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, updateDoc, increment, collection, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const uid = localStorage.getItem('investpro_uid');
+    const savedPhone = localStorage.getItem('investpro_phone') || "";
+    const MIN_WITHDRAW = 100;
+
+    if (!uid) {
+        window.location.href = "login.html";
+    }
+
+    let userData = {};
+    let withdrawableAmt = 0;
+
+    if (uid) {
+        onSnapshot(doc(db, "users", uid), (snap) => {
+            if (snap.exists()) {
+                userData = snap.data();
+
+                if (userData.terminated) {
+                    alert("Account Terminated: " + (userData.terminationReason || "Policy violation"));
+                    localStorage.removeItem('investpro_uid');
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const totalBal = Number(userData.balance || 0);
+                const depLocked = Number(userData.depositBalance || 0);
+                withdrawableAmt = Math.max(0, totalBal - depLocked);
+
+                document.getElementById('withdrawable-balance').innerText = "₹" + withdrawableAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                document.getElementById('total-wallet').innerText = "₹" + totalBal.toLocaleString('en-IN');
+                document.getElementById('deposit-locked').innerText = "₹" + depLocked.toLocaleString('en-IN');
+
+                // Auto-fill saved bank/UPI from profile if input is empty
+                if (userData.holderName && !document.getElementById('holder-name').value) {
+                    document.getElementById('holder-name').value = userData.holderName;
+                }
+                if (userData.upiId && !document.getElementById('upi-id').value) {
+                    document.getElementById('upi-id').value = userData.upiId;
+                }
+                if (userData.bankAcc && !document.getElementById('bank-acc').value) {
+                    document.getElementById('bank-acc').value = userData.bankAcc;
+                }
+                if (userData.bankIfsc && !document.getElementById('bank-ifsc').value) {
+                    document.getElementById('bank-ifsc').value = userData.bankIfsc;
+                }
+            }
+        });
+
+        // Recent withdrawals listener
+        const q = query(collection(db, "transactions"), where("uid", "==", uid), where("type", "==", "withdraw"));
+        onSnapshot(q, (snapshot) => {
+            const listEl = document.getElementById('withdraw-history');
+            if (snapshot.empty) {
+                listEl.innerHTML = '<div class="glass-panel rounded-2xl p-4 text-center text-xs text-gray-400">No withdrawal requests yet</div>';
+                return;
+            }
+            const items = snapshot.docs.map(d => d.data());
+            items.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
+            listEl.innerHTML = '';
+            items.forEach(tx => {
+                const st = (tx.status || 'pending').toLowerCase();
+                let badge = `<span class="bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Pending</span>`;
+                if (st === 'success' || st === 'paid') {
+                    badge = `<span class="bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Paid ✓</span>`;
+                } else if (st === 'rejected') {
+                    badge = `<span class="bg-rose-100 text-rose-700 font-bold px-2.5 py-0.5 rounded-full text-[10px]">Rejected</span>`;
+                }
+
+                listEl.innerHTML += `
+                <div class="glass-panel rounded-2xl p-3 flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-gray-900">-₹${Number(tx.amount).toLocaleString('en-IN')}</p>
+                        <p class="text-[10px] text-gray-500">To: ${tx.upiId || 'Bank'}</p>
+                    </div>
+                    ${badge}
+                </div>`;
+            });
+        });
+    }
+
+    window.withdrawAll = () => {
+        document.getElementById('withdraw-amount').value = Math.floor(withdrawableAmt);
+    };
+
+    function showStatus(msg, isError = true) {
+        const el = document.getElementById('status-msg');
+        el.innerText = msg;
+        el.className = `text-center text-xs font-bold mt-2 ${isError ? 'text-rose-600' : 'text-emerald-600'}`;
+        el.classList.remove('hidden');
+    }
+
+    document.getElementById('withdraw-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('withdraw-amount').value);
+        const holderName = document.getElementById('holder-name').value.trim();
+        const upiId = document.getElementById('upi-id').value.trim();
+        const bankAcc = document.getElementById('bank-acc').value.trim();
+        const bankIfsc = document.getElementById('bank-ifsc').value.trim().toUpperCase();
+
+        if (!amt || amt < MIN_WITHDRAW) {
+            showStatus("Minimum withdrawal amount is ₹100.");
+            return;
+        }
+        if (amt > withdrawableAmt) {
+            showStatus(`Insufficient withdrawable balance (Available: ₹${withdrawableAmt}).`);
+            return;
+        }
+
+        const btn = document.getElementById('withdraw-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting...</span>';
+
+        try {
+            // 1. Deduct from wallet & save payment details
+            await updateDoc(doc(db, "users", uid), {
+                balance: increment(-amt),
+                holderName,
+                upiId,
+                bankAcc,
+                bankIfsc
+            });
+
+            // 2. Create pending withdrawal request for Admin
+            await addDoc(collection(db, "transactions"), {
+                uid: uid,
+                userName: userData.name || holderName,
+                phone: userData.phone || savedPhone,
+                type: "withdraw",
+                amount: amt,
+                holderName,
+                upiId,
+                bankAcc,
+                bankIfsc,
+                status: "pending",
+                createdAt: serverTimestamp()
+            });
+
+            showStatus(`Withdrawal request of ₹${amt} submitted!`, false);
+            document.getElementById('withdraw-amount').value = '';
+        } catch (err) {
+            console.error(err);
+            showStatus("Error: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Submit Withdrawal Request</span>';
+        }
+    });
+</script>
+
+</body>
+</html>

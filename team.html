@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - My Team</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 85px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .team-banner {
+            background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);
+            border-radius: 24px;
+            box-shadow: 0 10px 22px rgba(136, 14, 79, 0.24);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .btn-maroon {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-maroon:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex justify-between items-center px-4 pt-4 pb-2">
+        <div class="flex items-center gap-2.5">
+            <a href="index.html" class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-pink-800 border border-pink-100">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </a>
+            <div>
+                <h1 class="font-extrabold text-gray-900 text-lg leading-none">My Team</h1>
+                <p class="text-[11px] text-gray-500 mt-0.5">Invite Friends & Earn Instant Cash</p>
+            </div>
+        </div>
+        <div class="bg-white px-3 py-1.5 rounded-full shadow-sm border border-pink-100 text-right">
+            <span class="text-[9px] text-gray-400 uppercase font-bold block leading-none">Team Bonus</span>
+            <span id="total-team-bonus" class="font-black text-emerald-600 text-xs">₹0.00</span>
+        </div>
+    </header>
+
+    <!-- Refer & Earn Banner -->
+    <section class="px-4 mt-2">
+        <div class="team-banner p-5 text-white relative overflow-hidden">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="bg-amber-400 text-pink-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
+                        Refer & Earn
+                    </span>
+                    <h2 class="text-xl font-black mt-2 leading-snug">
+                        Earn ₹55 Per Friend!
+                    </h2>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl text-amber-300">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+            </div>
+
+            <!-- Bonus Breakdown Pills -->
+            <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+                <div class="bg-white/15 rounded-2xl p-2.5 border border-white/15">
+                    <span class="text-[10px] text-pink-100 block">On Friend Register</span>
+                    <span class="text-base font-black text-amber-300">+ ₹5.00</span>
+                </div>
+                <div class="bg-white/15 rounded-2xl p-2.5 border border-white/15">
+                    <span class="text-[10px] text-pink-100 block">On Friend Deposit</span>
+                    <span class="text-base font-black text-emerald-300">+ ₹50.00</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- My Referral Code & Share Link Card -->
+    <section class="px-4 mt-4">
+        <div class="glass-panel rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between bg-pink-50/80 border border-dashed border-pink-300 rounded-2xl p-3">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-500 uppercase block">Your Refer Code</span>
+                    <span id="my-ref-code" class="text-xl font-black text-pink-800 tracking-widest">INV----</span>
+                </div>
+                <button onclick="copyCode()" class="btn-maroon text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy Code</span>
+                </button>
+            </div>
+
+            <div class="mt-3 flex gap-2">
+                <button onclick="copyInviteLink()" class="w-1/2 py-2.5 rounded-xl bg-pink-100 text-pink-900 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Copy Link</span>
+                </button>
+                <button onclick="shareWhatsApp()" class="w-1/2 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Share WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Stats Row -->
+    <section class="px-4 mt-4">
+        <div class="glass-panel rounded-2xl p-3 grid grid-cols-3 text-center shadow-xs">
+            <div>
+                <span class="text-[10px] text-gray-400 block">Total Invited</span>
+                <span id="stat-total-members" class="font-black text-gray-900 text-base">0</span>
+            </div>
+            <div class="border-x border-pink-100">
+                <span class="text-[10px] text-gray-400 block">Active Depositors</span>
+                <span id="stat-active-members" class="font-black text-emerald-600 text-base">0</span>
+            </div>
+            <div>
+                <span class="text-[10px] text-gray-400 block">Total Earned</span>
+                <span id="stat-earned-bonus" class="font-black text-pink-800 text-base">₹0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Joined Team Members List (Name + ID Only, No Mobile Number) -->
+    <section class="px-4 mt-4">
+        <div class="flex justify-between items-center mb-2.5">
+            <h3 class="font-extrabold text-gray-900 text-sm">Joined Members</h3>
+            <span class="text-[10px] font-bold text-gray-400">Name & Member ID</span>
+        </div>
+
+        <div id="team-list" class="space-y-2.5">
+            <div class="glass-panel rounded-2xl p-6 text-center text-xs text-gray-400">
+                Loading your team members...
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation Bar (5 Tabs - Team Active) -->
+    <nav class="fixed bottom-0 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-pink-100 py-2 px-2 grid grid-cols-5 items-center z-50 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <a href="index.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-house text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Home</span>
+        </a>
+        <a href="plan.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-regular fa-file-lines text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Plan</span>
+        </a>
+        <a href="history.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">History</span>
+        </a>
+        <a href="team.html" class="flex flex-col items-center text-pink-800">
+            <div class="bg-pink-100/80 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-users text-sm"></i>
+            </div>
+            <span class="text-[10px] font-bold mt-0.5">Team</span>
+        </a>
+        <a href="me.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-regular fa-user text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Me</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, collection, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const uid = localStorage.getItem('investpro_uid');
+    if (!uid) {
+        window.location.href = "login.html";
+    }
+
+    let myRefCode = "";
+
+    if (uid) {
+        // 1. Load Current User's Refer Code & Bonus
+        onSnapshot(doc(db, "users", uid), (snap) => {
+            if (snap.exists()) {
+                const data = snap.data();
+                myRefCode = data.referralCode || "INV0000";
+                const bonus = Number(data.teamBonus || 0);
+
+                document.getElementById('my-ref-code').innerText = myRefCode;
+                document.getElementById('total-team-bonus').innerText = "₹" + bonus.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                document.getElementById('stat-earned-bonus').innerText = "₹" + bonus.toLocaleString('en-IN');
+
+                // Listen to team members who used myRefCode
+                loadTeamMembers(myRefCode);
+            }
+        });
+    }
+
+    let teamUnsub = null;
+    function loadTeamMembers(code) {
+        if (teamUnsub) teamUnsub();
+        const q = query(collection(db, "users"), where("referredBy", "==", code));
+        
+        teamUnsub = onSnapshot(q, (snapshot) => {
+            const listEl = document.getElementById('team-list');
+            const members = [];
+            let activeDepositors = 0;
+
+            snapshot.forEach(docSnap => {
+                const m = docSnap.data();
+                if (m.firstDepositRewarded) activeDepositors++;
+                members.push(m);
+            });
+
+            document.getElementById('stat-total-members').innerText = members.length;
+            document.getElementById('stat-active-members').innerText = activeDepositors;
+
+            if (members.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-panel rounded-3xl p-8 text-center">
+                        <i class="fa-solid fa-user-group text-3xl text-pink-300 mb-2"></i>
+                        <p class="text-sm font-bold text-gray-700">No team members yet</p>
+                        <p class="text-xs text-gray-400 mt-1">Share your refer code <strong>${code}</strong> to earn ₹5 on signup + ₹50 on deposit!</p>
+                    </div>`;
+                return;
+            }
+
+            // Sort newest first
+            members.sort((a, b) => {
+                const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+                const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+                return tB - tA;
+            });
+
+            listEl.innerHTML = '';
+            members.forEach(member => {
+                const memberName = member.name || "Investor";
+                // Public Member ID (No mobile number shown!)
+                const memberId = member.referralCode || ("ID-" + (member.uid || "").slice(-4).toUpperCase());
+                const initial = memberName.charAt(0).toUpperCase();
+                const hasDeposited = Boolean(member.firstDepositRewarded);
+
+                const badgeHtml = hasDeposited
+                    ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">+₹55 Earned</span>`
+                    : `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">+₹5 Joined</span>`;
+
+                listEl.innerHTML += `
+                <div class="glass-panel rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-700 to-rose-400 text-white font-black text-sm flex items-center justify-center flex-shrink-0">
+                            ${initial}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-gray-900 text-sm truncate">${memberName}</h4>
+                            <p class="text-[11px] font-semibold text-gray-500 mt-0.5">
+                                ID: <span class="text-pink-800 font-bold">${memberId}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        ${badgeHtml}
+                    </div>
+                </div>`;
+            });
+        });
+    }
+
+    function getInviteUrl() {
+        const base = window.location.href.replace("team.html", "login.html");
+        return `${base}?ref=${encodeURIComponent(myRefCode)}`;
+    }
+
+    window.copyCode = () => {
+        if (!myRefCode) return;
+        navigator.clipboard.writeText(myRefCode);
+        alert("Refer Code Copied: " + myRefCode);
+    };
+
+    window.copyInviteLink = () => {
+        if (!myRefCode) return;
+        navigator.clipboard.writeText(getInviteUrl());
+        alert("Invite Link Copied!");
+    };
+
+    window.shareWhatsApp = () => {
+        if (!myRefCode) return;
+        const text = `Join InvestPro and earn daily returns! Use my Refer Code: *${myRefCode}*\nRegister here: ${getInviteUrl()}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    };
+</script>
+
+</body>
+</html>

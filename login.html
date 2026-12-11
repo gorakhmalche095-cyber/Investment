@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - Login & Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 30px rgba(136, 14, 79, 0.1);
+        }
+        .btn-maroon {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-maroon:active {
+            transform: scale(0.98);
+        }
+        .otp-input {
+            width: 44px;
+            height: 48px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 12px;
+            border: 1.5px solid #f8bbd0;
+            background: #fff9fb;
+            color: #880e4f;
+        }
+        .otp-input:focus {
+            outline: none;
+            border-color: #880e4f;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Brand Logo & Welcome -->
+    <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-800 to-rose-500 text-white text-3xl font-bold flex items-center justify-center mx-auto shadow-lg">
+            ✦
+        </div>
+        <h1 class="font-black text-gray-900 text-2xl mt-3">InvestPro</h1>
+        <p class="text-xs text-gray-500 mt-0.5">Smart Investment • Higher Returns</p>
+    </div>
+
+    <!-- Main Auth Card -->
+    <div class="glass-card rounded-3xl p-6">
+        <!-- Mode Toggle -->
+        <div class="bg-pink-50 p-1 rounded-full grid grid-cols-2 mb-5">
+            <button id="btn-mode-login" onclick="setMode('login')" class="py-2 rounded-full text-xs font-bold bg-pink-800 text-white shadow-xs transition">
+                Login
+            </button>
+            <button id="btn-mode-register" onclick="setMode('register')" class="py-2 rounded-full text-xs font-bold text-gray-500 transition">
+                New Register
+            </button>
+        </div>
+
+        <!-- Step 1: Mobile Number Form -->
+        <div id="step-phone" class="space-y-4">
+            <div id="register-fields" class="hidden space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-gray-700 ml-1">Full Name <span class="text-rose-600">*</span></label>
+                    <div class="relative mt-1">
+                        <span class="absolute left-3.5 top-3 text-pink-600 text-sm"><i class="fa-regular fa-user"></i></span>
+                        <input type="text" id="user-name" placeholder="Enter your full name" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:border-pink-700 bg-pink-50/30">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-gray-700 ml-1">Referral Code (Optional)</label>
+                    <div class="relative mt-1">
+                        <span class="absolute left-3.5 top-3 text-pink-600 text-sm"><i class="fa-solid fa-gift"></i></span>
+                        <input type="text" id="ref-code" placeholder="e.g. INV500" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:border-pink-700 bg-pink-50/30">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Number Input -->
+            <div>
+                <label class="text-xs font-bold text-gray-700 ml-1">Mobile Number <span class="text-rose-600">*</span></label>
+                <div class="flex items-center mt-1 border border-pink-200 rounded-xl bg-pink-50/30 overflow-hidden focus-within:border-pink-700">
+                    <span class="px-3 py-2.5 bg-pink-100/70 text-pink-900 font-bold text-sm border-r border-pink-200">
+                        +91
+                    </span>
+                    <input type="tel" id="phone-number" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2.5 text-sm font-semibold focus:outline-none bg-transparent tracking-wider">
+                </div>
+            </div>
+
+            <button id="send-otp-btn" onclick="sendOTP()" class="w-full btn-maroon text-white font-bold py-3 rounded-full text-sm shadow-md flex items-center justify-center gap-2 mt-2">
+                <span id="btn-text">Get Login OTP</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Step 2: Enter 6-Digit OTP -->
+        <div id="step-otp" class="hidden space-y-4">
+            <div class="text-center">
+                <p class="text-xs text-gray-500">Enter 6-digit SMS OTP sent to</p>
+                <p id="display-phone" class="font-extrabold text-pink-800 text-sm mt-0.5">+91 XXXXXXXXXX</p>
+            </div>
+
+            <div class="flex justify-between gap-1.5 my-3" id="otp-boxes">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 0)" onkeydown="moveBack(event, this, 0)">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 1)" onkeydown="moveBack(event, this, 1)">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 2)" onkeydown="moveBack(event, this, 2)">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 3)" onkeydown="moveBack(event, this, 3)">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 4)" onkeydown="moveBack(event, this, 4)">
+                <input type="tel" maxlength="1" class="otp-input" oninput="moveNext(this, 5)" onkeydown="moveBack(event, this, 5)">
+            </div>
+
+            <button id="verify-otp-btn" onclick="verifyOTP()" class="w-full btn-maroon text-white font-bold py-3 rounded-full text-sm shadow-md">
+                Verify & Continue →
+            </button>
+
+            <div class="flex justify-between items-center text-xs pt-1">
+                <button onclick="resetToPhone()" class="text-gray-500 hover:text-pink-700 font-semibold">
+                    ← Change Number
+                </button>
+                <button id="resend-btn" onclick="sendOTP()" class="text-pink-700 font-bold">
+                    Resend SMS OTP
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Message -->
+        <p id="status-msg" class="text-center text-xs font-semibold text-rose-600 mt-3 hidden"></p>
+    </div>
+
+    <p class="text-center text-[11px] text-gray-500 mt-6">
+        Secured with 2Factor SMS Verification
+    </p>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const TWO_FACTOR_API_KEY = "660c8f37-6495-11f1-8f15-0200cd936042";
+    const SMS_TEMPLATE_NAME = "OTP1";
+
+    let authMode = 'login';
+    let sessionId = null;
+
+    window.setMode = (mode, keepMsg = false) => {
+        authMode = mode;
+        const btnLogin = document.getElementById('btn-mode-login');
+        const btnReg = document.getElementById('btn-mode-register');
+        const regFields = document.getElementById('register-fields');
+        const btnText = document.getElementById('btn-text');
+
+        if (!keepMsg) {
+            document.getElementById('status-msg').classList.add('hidden');
+        }
+
+        if (mode === 'login') {
+            btnLogin.className = "py-2 rounded-full text-xs font-bold bg-pink-800 text-white shadow-xs transition";
+            btnReg.className = "py-2 rounded-full text-xs font-bold text-gray-500 transition";
+            regFields.classList.add('hidden');
+            btnText.innerText = "Get Login OTP";
+        } else {
+            btnReg.className = "py-2 rounded-full text-xs font-bold bg-pink-800 text-white shadow-xs transition";
+            btnLogin.className = "py-2 rounded-full text-xs font-bold text-gray-500 transition";
+            regFields.classList.remove('hidden');
+            btnText.innerText = "Get Register OTP";
+        }
+    };
+
+    function showStatus(msg, isError = true) {
+        const el = document.getElementById('status-msg');
+        el.innerText = msg;
+        el.className = `text-center text-xs font-semibold mt-3 ${isError ? 'text-rose-600' : 'text-emerald-600'}`;
+        el.classList.remove('hidden');
+    }
+
+    // 1. Check Database First -> Then Send SMS OTP
+    window.sendOTP = async () => {
+        const phone = document.getElementById('phone-number').value.trim();
+        if (phone.length !== 10 || isNaN(phone)) {
+            showStatus("Please enter a valid 10-digit mobile number.");
+            return;
+        }
+
+        const btn = document.getElementById('send-otp-btn');
+        btn.disabled = true;
+        btn.innerHTML = 'Checking Account...';
+
+        try {
+            const userId = "user_" + phone;
+            const userRef = doc(db, "users", userId);
+            const userSnap = await getDoc(userRef);
+
+            // CASE A: User clicked Login, but account doesn't exist
+            if (authMode === 'login' && !userSnap.exists()) {
+                setMode('register', true);
+                showStatus("Number not registered! Please enter your name & register first.");
+                document.getElementById('user-name').focus();
+                return;
+            }
+
+            // CASE B: User clicked Register, but account already exists
+            if (authMode === 'register' && userSnap.exists()) {
+                setMode('login', true);
+                showStatus("This number is already registered! Click 'Get Login OTP' to login.", false);
+                return;
+            }
+
+            // CASE C: Register mode validation
+            if (authMode === 'register') {
+                const name = document.getElementById('user-name').value.trim();
+                if (!name) {
+                    showStatus("Please enter your full name to register.");
+                    document.getElementById('user-name').focus();
+                    return;
+                }
+            }
+
+            // Database check passed -> Now send 2Factor SMS OTP
+            btn.innerHTML = 'Sending SMS OTP...';
+
+            let response = await fetch(`https://2factor.in/API/V1/${TWO_FACTOR_API_KEY}/SMS/+91${phone}/AUTOGEN/${SMS_TEMPLATE_NAME}`);
+            let data = await response.json();
+
+            if (data.Status !== "Success") {
+                response = await fetch(`https://2factor.in/API/V1/${TWO_FACTOR_API_KEY}/SMS/+91${phone}/AUTOGEN`);
+                data = await response.json();
+            }
+
+            if (data.Status === "Success") {
+                sessionId = data.Details;
+                document.getElementById('step-phone').classList.add('hidden');
+                document.getElementById('step-otp').classList.remove('hidden');
+                document.getElementById('display-phone').innerText = "+91 " + phone;
+                showStatus("OTP sent to your mobile!", false);
+                document.querySelectorAll('.otp-input')[0].focus();
+            } else {
+                showStatus("2Factor Error: " + (data.Details || "Failed to send OTP"));
+            }
+        } catch (error) {
+            console.error(error);
+            showStatus("User Not Found, Please Register First.");
+        } finally {
+            btn.disabled = false;
+            const label = authMode === 'login' ? 'Get Login OTP' : 'Get Register OTP';
+            btn.innerHTML = `<span id="btn-text">${label}</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
+        }
+    };
+
+    // 2. Verify OTP -> Login existing user OR Create new user
+    window.verifyOTP = async () => {
+        const inputs = document.querySelectorAll('.otp-input');
+        let otp = '';
+        inputs.forEach(i => otp += i.value);
+
+        if (otp.length !== 6) {
+            showStatus("Please enter all 6 digits of the OTP.");
+            return;
+        }
+
+        const btn = document.getElementById('verify-otp-btn');
+        btn.disabled = true;
+        btn.innerText = "Verifying OTP...";
+
+        try {
+            const verifyRes = await fetch(`https://2factor.in/API/V1/${TWO_FACTOR_API_KEY}/SMS/VERIFY/${sessionId}/${otp}`);
+            const verifyData = await verifyRes.json();
+
+            if (verifyData.Status === "Success") {
+                const phone = document.getElementById('phone-number').value.trim();
+                const userId = "user_" + phone;
+                const userRef = doc(db, "users", userId);
+
+                if (authMode === 'register') {
+                    const nameInput = document.getElementById('user-name').value.trim();
+                    const refInput = document.getElementById('ref-code').value.trim();
+                    await setDoc(userRef, {
+                        uid: userId,
+                        name: nameInput,
+                        phone: "+91" + phone,
+                        balance: 0, // Zero balance until deposit
+                        totalInvested: 0,
+                        totalEarned: 0,
+                        teamBonus: 0,
+                        referralCode: "INV" + phone.slice(-4),
+                        referredBy: refInput || null,
+                        createdAt: serverTimestamp()
+                    });
+                }
+
+                localStorage.setItem('investpro_uid', userId);
+                localStorage.setItem('investpro_phone', "+91" + phone);
+
+                showStatus(authMode === 'register' ? "Account Created! Redirecting..." : "Login Successful! Redirecting...", false);
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 700);
+
+            } else {
+                showStatus("Invalid OTP! Please check and enter again.");
+                btn.disabled = false;
+                btn.innerText = "Verify & Continue →";
+            }
+        } catch (error) {
+            console.error(error);
+            showStatus("Verification failed. Try again.");
+            btn.disabled = false;
+            btn.innerText = "Verify & Continue →";
+        }
+    };
+
+    window.resetToPhone = () => {
+        document.getElementById('step-otp').classList.add('hidden');
+        document.getElementById('step-phone').classList.remove('hidden');
+        document.getElementById('status-msg').classList.add('hidden');
+        document.querySelectorAll('.otp-input').forEach(i => i.value = '');
+    };
+
+    window.moveNext = (el, index) => {
+        const inputs = document.querySelectorAll('.otp-input');
+        if (el.value.length === 1 && index < 5) {
+            inputs[index + 1].focus();
+        }
+    };
+
+    window.moveBack = (e, el, index) => {
+        const inputs = document.querySelectorAll('.otp-input');
+        if (e.key === "Backspace" && el.value === "" && index > 0) {
+            inputs[index - 1].focus();
+        }
+    };
+</script>
+
+</body>
+</html>

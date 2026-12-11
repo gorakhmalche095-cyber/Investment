@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - Help & Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 40px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .support-banner {
+            background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);
+            border-radius: 24px;
+            box-shadow: 0 10px 22px rgba(136, 14, 79, 0.24);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex justify-between items-center px-4 pt-4 pb-2">
+        <div class="flex items-center gap-2.5">
+            <a href="index.html" class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-pink-800 border border-pink-100">
+                <i class="fa-solid fa-arrow-left text-sm"></i>
+            </a>
+            <div>
+                <h1 class="font-extrabold text-gray-900 text-lg leading-none">Help & Support</h1>
+                <p class="text-[11px] text-gray-500 mt-0.5">24/7 Official Customer Care</p>
+            </div>
+        </div>
+        <span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Online
+        </span>
+    </header>
+
+    <!-- Telegram Direct Support Banner -->
+    <section class="px-4 mt-2">
+        <div class="support-banner p-5 text-white">
+            <div class="flex items-center justify-between">
+                <div class="max-w-[74%]">
+                    <span class="bg-white/20 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
+                        Instant Assistance
+                    </span>
+                    <h2 class="text-xl font-black mt-2 leading-snug">
+                        Telegram Customer Support
+                    </h2>
+                    <p class="text-[11px] text-pink-100 mt-1">
+                        Need help with deposits, withdrawals, or your account? Message our official support team directly on Telegram.
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-3xl shadow-lg flex-shrink-0">
+                    <i class="fa-brands fa-telegram"></i>
+                </div>
+            </div>
+
+            <!-- Direct Telegram Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <a href="https://t.me/Shrddhatreder" target="_blank" rel="noopener noreferrer" class="bg-white text-pink-900 font-extrabold text-xs py-3 rounded-xl shadow flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i class="fa-brands fa-telegram text-sky-500 text-base"></i>
+                    <span>Chat Support</span>
+                </a>
+                <a href="https://t.me/+s32EvZnL-KY0NTg9" target="_blank" rel="noopener noreferrer" class="bg-white/15 border border-white/25 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <i class="fa-solid fa-bullhorn text-amber-300 text-xs"></i>
+                    <span>Join Channel</span>
+                </a>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex justify-between items-center text-[11px] text-pink-100">
+                <span>Support ID: <strong class="text-white">@Shrddhatreder</strong></span>
+                <span>Response: <strong class="text-emerald-300">Fast</strong></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Frequently Asked Questions (English Only) -->
+    <section class="px-4 mt-5">
+        <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-extrabold text-gray-900 text-sm">Frequently Asked Questions</h3>
+            <span class="text-[10px] font-bold text-pink-800 bg-white/80 px-2.5 py-0.5 rounded-full border border-pink-100">FAQ</span>
+        </div>
+
+        <div class="space-y-2.5">
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs" open>
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>1. What are the minimum deposit and withdrawal limits?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    The minimum deposit amount is <strong>₹200</strong> via UPI QR, and the minimum withdrawal amount is <strong>₹100</strong> directly to your UPI ID or bank account.
+                </p>
+            </details>
+
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs">
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>2. How do I claim my daily plan returns?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    Open the <strong>Plan</strong> tab from the bottom navigation bar and tap the <strong>Claim</strong> button every 24 hours. Claimed returns are immediately added to your withdrawable wallet balance.
+                </p>
+            </details>
+
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs">
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>3. Can I buy a new plan using claimed return money?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    No. Claimed returns and referral bonuses are strictly for withdrawal. To purchase a new investment plan, you must add funds through the <strong>Recharge</strong> section.
+                </p>
+            </details>
+
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs">
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>4. How long does a withdrawal take to reach my account?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    Withdrawals are typically processed within <strong>1 to 24 hours</strong> after verification. Make sure your UPI ID or bank details are entered accurately before submitting.
+                </p>
+            </details>
+
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs">
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>5. How does the Refer & Earn bonus work?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    Share your unique referral code from the <strong>Team</strong> tab. You earn <strong>₹5</strong> instantly when a friend registers with your code, plus an additional <strong>₹50</strong> when they complete their first deposit.
+                </p>
+            </details>
+
+            <details class="glass-panel rounded-2xl p-3.5 text-xs shadow-xs">
+                <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
+                    <span>6. What if my deposit balance is not updated after QR payment?</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-pink-700"></i>
+                </summary>
+                <p class="text-gray-600 mt-2 pt-2 border-t border-pink-100 leading-relaxed">
+                    QR payments are verified automatically within seconds. If your balance does not reflect after 5 minutes, take a screenshot of your payment receipt and message <strong>@Shrddhatreder</strong> on Telegram.
+                </p>
+            </details>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

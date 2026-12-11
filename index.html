@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 85px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .hero-card {
+            background: linear-gradient(135deg, #d81b60 0%, #880e4f 100%);
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(136, 14, 79, 0.25);
+        }
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .btn-buy {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-buy:active {
+            transform: scale(0.97);
+        }
+        .btn-buy:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="flex justify-between items-center px-4 pt-4 pb-2">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-pink-700 text-xl font-bold border border-pink-100">
+                ✦
+            </div>
+            <div>
+                <h1 class="font-extrabold text-gray-900 text-lg leading-none">InvestPro</h1>
+                <p class="text-[11px] text-gray-500 mt-0.5">Grow Your Future</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+            <div class="bg-white px-3 py-1 rounded-full shadow-sm border border-pink-100 text-right">
+                <span class="text-[9px] text-gray-400 font-bold uppercase block leading-none">Deposit Bal</span>
+                <span id="header-deposit-bal" class="text-xs font-black text-pink-800">₹0</span>
+            </div>
+            <a href="me.html" class="flex items-center gap-1.5 bg-white pl-1.5 pr-2.5 py-1 rounded-full shadow-sm border border-pink-100">
+                <div id="header-avatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center font-bold text-xs">
+                    R
+                </div>
+                <i class="fa-solid fa-chevron-down text-[10px] text-gray-500"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="px-4 mt-2">
+        <div class="hero-card p-5 text-white flex justify-between items-center">
+            <div class="z-10 max-w-[65%]">
+                <span class="text-[9px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+                    Verified Investment Plan
+                </span>
+                <h2 class="text-[21px] font-extrabold mt-2 leading-tight">
+                    Smart Investment<br>Higher Returns
+                </h2>
+                <p class="text-[11px] text-pink-100 mt-1 font-medium">Safe • Secure • Trusted</p>
+                <a href="plan.html" class="inline-flex items-center gap-2 mt-3.5 bg-white text-pink-900 text-xs font-bold px-3.5 py-1.5 rounded-full shadow">
+                    My Active Plans
+                    <span class="w-4 h-4 rounded-full bg-pink-800 text-white flex items-center justify-center text-[10px]">→</span>
+                </a>
+            </div>
+            <div class="z-10 flex flex-col items-center">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 p-0.5 shadow-lg transform rotate-3">
+                    <div class="w-full h-full bg-pink-950/80 rounded-2xl flex flex-col items-center justify-center">
+                        <span class="text-3xl font-black text-amber-300">₹</span>
+                        <span class="text-[9px] tracking-widest text-amber-200 font-bold uppercase">Returns</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 Quick Action Icons -->
+    <section class="px-4 mt-4">
+        <div class="glass-panel rounded-2xl py-3.5 px-2 shadow-sm grid grid-cols-5 gap-1 text-center">
+            <a href="recharge.html" class="flex flex-col items-center group">
+                <div class="w-11 h-11 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-lg shadow-xs group-active:scale-95 transition">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-700 mt-1.5">Recharge</span>
+            </a>
+            <a href="withdraw.html" class="flex flex-col items-center group">
+                <div class="w-11 h-11 rounded-full bg-pink-50 text-pink-600 flex items-center justify-center text-lg shadow-xs group-active:scale-95 transition">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-700 mt-1.5">Withdraw</span>
+            </a>
+            <a href="team.html" class="flex flex-col items-center group">
+                <div class="w-11 h-11 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center text-lg shadow-xs group-active:scale-95 transition">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-700 mt-1.5">Refer</span>
+            </a>
+            <a href="https://t.me/+s32EvZnL-KY0NTg9" target="_blank" class="flex flex-col items-center group">
+                <div class="w-11 h-11 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center text-lg shadow-xs group-active:scale-95 transition">
+                    <i class="fa-brands fa-telegram"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-700 mt-1.5">Channel</span>
+            </a>
+            <a href="support.html" class="flex flex-col items-center group">
+                <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shadow-xs group-active:scale-95 transition">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <span class="text-[11px] font-semibold text-gray-700 mt-1.5">Support</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Our Products Section (Strictly Admin-Published Plans Only) -->
+    <section class="px-4 mt-5">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-extrabold text-gray-900 text-lg">Our Products</h3>
+            <span id="plans-count-badge" class="text-[11px] font-bold text-pink-800 bg-white/80 px-2.5 py-0.5 rounded-full border border-pink-100">
+                0 Plans
+            </span>
+        </div>
+
+        <!-- Product Cards Container -->
+        <div id="products-container" class="space-y-3.5">
+            <div class="glass-panel rounded-3xl p-6 text-center text-xs text-gray-500">
+                Loading plans from server...
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation Bar (5 Tabs - Home Active) -->
+    <nav class="fixed bottom-0 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-pink-100 py-2 px-2 grid grid-cols-5 items-center z-50 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <a href="index.html" class="flex flex-col items-center text-pink-800">
+            <div class="bg-pink-100/80 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-house text-sm"></i>
+            </div>
+            <span class="text-[10px] font-bold mt-0.5">Home</span>
+        </a>
+        <a href="plan.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-regular fa-file-lines text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Plan</span>
+        </a>
+        <a href="history.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">History</span>
+        </a>
+        <a href="team.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-users text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Team</span>
+        </a>
+        <a href="me.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-regular fa-user text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Me</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Buy Confirmation Modal -->
+<div id="buy-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-[360px] w-full p-5 shadow-xl">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h4 class="font-bold text-gray-900 text-base">Confirm Plan Purchase</h4>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-700 text-lg">✕</button>
+        </div>
+        <div class="py-4 space-y-2.5 text-sm">
+            <div class="flex justify-between">
+                <span class="text-gray-500">Plan Name:</span>
+                <span id="modal-name" class="font-bold text-gray-800">-</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500">Plan Price:</span>
+                <span id="modal-price" class="font-bold text-pink-800">₹0</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500">Daily Return:</span>
+                <span id="modal-daily" class="font-bold text-emerald-600">₹0</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-gray-500">Cycle & Total:</span>
+                <span id="modal-total" class="font-bold text-gray-800">₹0</span>
+            </div>
+            <div class="pt-2 border-t border-dashed flex justify-between text-xs">
+                <span class="text-gray-500">Your Deposit Balance:</span>
+                <span id="modal-dep-bal" class="font-extrabold text-pink-700">₹0</span>
+            </div>
+        </div>
+        <div class="flex gap-2 mt-1">
+            <button onclick="closeModal()" class="w-1/2 py-2.5 rounded-full border border-gray-300 text-xs font-bold text-gray-600">Cancel</button>
+            <button id="confirm-buy-btn" onclick="confirmPurchase()" class="w-1/2 py-2.5 rounded-full btn-buy text-white text-xs font-bold shadow">Confirm & Buy</button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, doc, onSnapshot, updateDoc, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const container = document.getElementById('products-container');
+
+    const uid = localStorage.getItem('investpro_uid');
+    const savedPhone = localStorage.getItem('investpro_phone') || "";
+    let currentUserData = { depositBalance: 0, balance: 0, name: "R" };
+
+    // Live User Profile & Deposit Balance Listener
+    if (uid) {
+        onSnapshot(doc(db, "users", uid), (snap) => {
+            if (snap.exists()) {
+                currentUserData = snap.data();
+                const depBal = Number(currentUserData.depositBalance || 0);
+                document.getElementById('header-deposit-bal').innerText = "₹" + depBal.toLocaleString('en-IN');
+                if (currentUserData.name) {
+                    document.getElementById('header-avatar').innerText = currentUserData.name.charAt(0).toUpperCase();
+                }
+            }
+        });
+    }
+
+    function renderAdminPlans(plans) {
+        document.getElementById('plans-count-badge').innerText = `${plans.length} Plans`;
+
+        if (plans.length === 0) {
+            container.innerHTML = `
+                <div class="glass-panel rounded-3xl p-8 text-center">
+                    <i class="fa-solid fa-box-open text-3xl text-pink-300 mb-2"></i>
+                    <p class="text-sm font-bold text-gray-700">No plans available right now</p>
+                    <p class="text-xs text-gray-400 mt-1">Plans added from Admin Panel will appear here automatically.</p>
+                </div>`;
+            return;
+        }
+
+        // Sort lowest price to highest price
+        plans.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+
+        container.innerHTML = '';
+        plans.forEach(plan => {
+            const price = Number(plan.price || 0);
+            const daily = Number(plan.daily || 0);
+            const cycle = Number(plan.cycle || 30);
+            const total = Number(plan.total || (daily * cycle));
+            const imgUrl = plan.img || "https://placehold.co/200x240/fce4ec/880e4f?text=Plan";
+
+            const card = `
+            <div class="glass-panel rounded-3xl p-3.5 shadow-sm flex gap-3.5 items-center">
+                <div class="w-24 h-28 rounded-2xl bg-pink-50 overflow-hidden flex-shrink-0 border border-pink-100">
+                    <img src="${imgUrl}" alt="${plan.name}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-start gap-1">
+                        <h4 class="font-bold text-gray-900 text-sm truncate">${plan.name}</h4>
+                        <span class="bg-pink-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0">
+                            ${plan.tag || 'Active'}
+                        </span>
+                    </div>
+                    <p class="text-pink-800 font-black text-lg mt-0.5">₹${price.toLocaleString('en-IN')}</p>
+                    
+                    <div class="grid grid-cols-3 gap-1 mt-2 pt-2 border-t border-pink-100/80 text-[10px]">
+                        <div>
+                            <span class="text-gray-400 block">Daily Income</span>
+                            <span class="font-bold text-pink-700">₹${daily.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block">Cycle</span>
+                            <span class="font-bold text-gray-800">${cycle} Days</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block">Total Income</span>
+                            <span class="font-bold text-pink-700">₹${total.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+
+                    <button onclick='openBuyModal(${JSON.stringify({ id: plan.id, name: plan.name, price, daily, cycle, total, img: imgUrl })})' class="btn-buy text-white text-xs font-bold w-full py-2 rounded-full mt-2.5 shadow-sm flex items-center justify-center gap-1.5">
+                        Buy Now <span>→</span>
+                    </button>
+                </div>
+            </div>`;
+            container.innerHTML += card;
+        });
+    }
+
+    let selectedPlan = null;
+
+    window.openBuyModal = (plan) => {
+        if (!uid) {
+            window.location.href = "login.html";
+            return;
+        }
+        selectedPlan = plan;
+        const availableDeposit = Number(currentUserData.depositBalance || 0);
+
+        document.getElementById('modal-name').innerText = plan.name;
+        document.getElementById('modal-price').innerText = '₹' + Number(plan.price).toLocaleString('en-IN');
+        document.getElementById('modal-daily').innerText = '₹' + Number(plan.daily).toLocaleString('en-IN');
+        document.getElementById('modal-total').innerText = `${plan.cycle} Days (₹${Number(plan.total).toLocaleString('en-IN')})`;
+        document.getElementById('modal-dep-bal').innerText = '₹' + availableDeposit.toLocaleString('en-IN');
+
+        const modal = document.getElementById('buy-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.closeModal = () => {
+        const modal = document.getElementById('buy-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    window.confirmPurchase = async () => {
+        if (!selectedPlan || !uid) return;
+        const planPrice = Number(selectedPlan.price);
+        const availableDeposit = Number(currentUserData.depositBalance || 0);
+
+        // Rule: Only deposited funds can buy plans (Claimed return money cannot buy plans)
+        if (availableDeposit < planPrice) {
+            closeModal();
+            alert(`Insufficient Deposit Balance (₹${availableDeposit}). Claimed return money cannot be used to buy plans. Please deposit ₹${planPrice} first!`);
+            window.location.href = `recharge.html?amount=${planPrice}&plan=${encodeURIComponent(selectedPlan.name)}`;
+            return;
+        }
+
+        const btn = document.getElementById('confirm-buy-btn');
+        btn.disabled = true;
+        btn.innerText = "Processing...";
+
+        try {
+            // 1. Deduct from depositBalance & overall balance
+            await updateDoc(doc(db, "users", uid), {
+                depositBalance: increment(-planPrice),
+                balance: increment(-planPrice),
+                totalInvested: increment(planPrice)
+            });
+
+            // 2. Save in user_plans (Shows up in plan.html)
+            await addDoc(collection(db, "user_plans"), {
+                uid: uid,
+                phone: savedPhone,
+                planId: selectedPlan.id || "",
+                name: selectedPlan.name,
+                price: planPrice,
+                daily: Number(selectedPlan.daily),
+                cycle: Number(selectedPlan.cycle),
+                total: Number(selectedPlan.total),
+                img: selectedPlan.img,
+                daysCompleted: 0,
+                lastClaimAt: Date.now(), // First claim unlocks after 24 hours
+                status: "active",
+                purchasedAt: Date.now()
+            });
+
+            // 3. Log in transactions (Shows minus in history.html)
+            await addDoc(collection(db, "transactions"), {
+                uid: uid,
+                phone: savedPhone,
+                type: "plan_buy",
+                planName: selectedPlan.name,
+                amount: planPrice,
+                status: "success",
+                createdAt: serverTimestamp()
+            });
+
+            closeModal();
+            alert(`${selectedPlan.name} purchased successfully!`);
+            window.location.href = "plan.html";
+        } catch (err) {
+            console.error(err);
+            alert("Error purchasing plan: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Confirm & Buy";
+        }
+    };
+
+    // Real-time Listener for ONLY Admin-Created Plans in Firestore ('plans' collection)
+    onSnapshot(collection(db, "plans"), (snapshot) => {
+        const adminPlans = snapshot.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+        }));
+        renderAdminPlans(adminPlans);
+    }, (error) => {
+        console.error("Error loading plans:", error);
+        container.innerHTML = `
+            <div class="glass-panel rounded-3xl p-6 text-center text-xs text-rose-600 font-semibold">
+                Unable to load plans. Please check internet connection.
+            </div>`;
+    });
+</script>
+
+</body>
+</html>

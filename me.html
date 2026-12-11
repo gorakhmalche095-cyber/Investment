@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InvestPro - My Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f3e5eb;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff5f8 0%, #fce4ec 45%, #f8bbd0 100%);
+            position: relative;
+            padding-bottom: 90px;
+            box-shadow: 0 0 25px rgba(136, 14, 79, 0.12);
+        }
+        .profile-header-card {
+            background: linear-gradient(135deg, #c2185b 0%, #880e4f 100%);
+            border-radius: 0 0 28px 28px;
+            box-shadow: 0 10px 25px rgba(136, 14, 79, 0.22);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .btn-maroon {
+            background: linear-gradient(90deg, #880e4f 0%, #ad1457 100%);
+            transition: transform 0.15s ease;
+        }
+        .btn-maroon:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Top Profile Header Card -->
+    <div class="profile-header-card px-5 pt-6 pb-8 text-white">
+        <div class="flex justify-between items-center mb-5">
+            <h1 class="font-extrabold text-lg tracking-wide">My Profile</h1>
+            <a href="support.html" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-white text-sm">
+                <i class="fa-solid fa-headset"></i>
+            </a>
+        </div>
+
+        <div class="flex items-center gap-3.5">
+            <div id="avatar-letter" class="w-16 h-16 rounded-2xl bg-white text-pink-800 font-black text-2xl flex items-center justify-center shadow-md border-2 border-pink-200">
+                R
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <h2 id="profile-name" class="font-extrabold text-lg truncate">Loading...</h2>
+                    <span class="bg-amber-400 text-pink-950 text-[10px] font-black px-2 py-0.5 rounded-full">VIP 1</span>
+                </div>
+                <p id="profile-phone" class="text-xs text-pink-100 mt-0.5">+91 XXXXXXXXXX</p>
+                <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">
+                        ID: <span id="profile-ref">INV0000</span>
+                    </span>
+                    <button onclick="copyRefCode()" class="text-[11px] text-amber-300 font-bold underline">
+                        Copy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallet Balance Floating Card -->
+    <section class="px-4 -mt-5">
+        <div class="glass-panel rounded-3xl p-4 shadow-md">
+            <div class="flex justify-between items-center pb-3 border-b border-pink-100">
+                <div>
+                    <span class="text-[11px] font-semibold text-gray-500">Available Wallet Balance</span>
+                    <h3 id="wallet-balance" class="text-2xl font-black text-pink-800 mt-0.5">₹0.00</h3>
+                </div>
+                <div class="flex gap-2">
+                    <a href="recharge.html" class="btn-maroon text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xs">
+                        Recharge
+                    </a>
+                    <a href="withdraw.html" class="bg-pink-100 text-pink-800 text-xs font-bold px-3.5 py-2 rounded-full">
+                        Withdraw
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-2 pt-3 text-center">
+                <div>
+                    <span class="text-[10px] text-gray-400 block">Total Invested</span>
+                    <span id="stat-invested" class="font-extrabold text-gray-800 text-sm">₹0</span>
+                </div>
+                <div class="border-x border-pink-100">
+                    <span class="text-[10px] text-gray-400 block">Total Income</span>
+                    <span id="stat-earned" class="font-extrabold text-emerald-600 text-sm">₹0</span>
+                </div>
+                <div>
+                    <span class="text-[10px] text-gray-400 block">Team Bonus</span>
+                    <span id="stat-bonus" class="font-extrabold text-pink-700 text-sm">₹0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Options List -->
+    <section class="px-4 mt-4 space-y-2.5">
+        <!-- Bank / UPI Details -->
+        <button onclick="openBankModal()" class="w-full glass-panel rounded-2xl p-3.5 flex items-center justify-between shadow-xs active:scale-[0.99] transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-bold text-gray-800 text-sm">Bank & UPI Account</h4>
+                    <p id="bank-status-text" class="text-[11px] text-gray-500">Bind UPI or Bank for fast withdrawal</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </button>
+
+        <!-- My Active Plans -->
+        <a href="plan.html" class="w-full glass-panel rounded-2xl p-3.5 flex items-center justify-between shadow-xs active:scale-[0.99] transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-bold text-gray-800 text-sm">My Investment Plans</h4>
+                    <p class="text-[11px] text-gray-500">View running plans & claim daily income</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Transaction History -->
+        <a href="history.html" class="w-full glass-panel rounded-2xl p-3.5 flex items-center justify-between shadow-xs active:scale-[0.99] transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-bold text-gray-800 text-sm">Transaction History</h4>
+                    <p class="text-[11px] text-gray-500">Recharge, withdrawal & profit records</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Refer & Earn -->
+        <a href="team.html" class="w-full glass-panel rounded-2xl p-3.5 flex items-center justify-between shadow-xs active:scale-[0.99] transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-bold text-gray-800 text-sm">Invite Friends & Earn</h4>
+                    <p class="text-[11px] text-gray-500">Get up to 15% commission on referrals</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Official Telegram Channel -->
+        <a href="https://t.me/" target="_blank" class="w-full glass-panel rounded-2xl p-3.5 flex items-center justify-between shadow-xs active:scale-[0.99] transition">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-base">
+                    <i class="fa-brands fa-telegram"></i>
+                </div>
+                <div class="text-left">
+                    <h4 class="font-bold text-gray-800 text-sm">Official Telegram Channel</h4>
+                    <p class="text-[11px] text-gray-500">Daily gift codes & payment proofs</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Logout Button -->
+        <button onclick="logoutUser()" class="w-full bg-white/80 border border-rose-200 text-rose-600 font-bold text-sm py-3.5 rounded-2xl shadow-xs mt-2 flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout Account</span>
+        </button>
+    </section>
+
+    <!-- Bottom Navigation Bar (5 Tabs - Me Active) -->
+    <nav class="fixed bottom-0 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-pink-100 py-2 px-2 grid grid-cols-5 items-center z-50 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+        <a href="index.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-house text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Home</span>
+        </a>
+        <a href="plan.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-regular fa-file-lines text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Plan</span>
+        </a>
+        <a href="history.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">History</span>
+        </a>
+        <a href="team.html" class="flex flex-col items-center text-gray-400 hover:text-pink-700 transition">
+            <div class="px-3 py-1">
+                <i class="fa-solid fa-users text-sm"></i>
+            </div>
+            <span class="text-[10px] font-medium mt-0.5">Team</span>
+        </a>
+        <a href="me.html" class="flex flex-col items-center text-pink-800">
+            <div class="bg-pink-100/80 px-3 py-1 rounded-full">
+                <i class="fa-solid fa-user text-sm"></i>
+            </div>
+            <span class="text-[10px] font-bold mt-0.5">Me</span>
+        </a>
+    </nav>
+</div>
+
+<!-- Bank / UPI Details Modal -->
+<div id="bank-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl max-w-[370px] w-full p-5 shadow-xl">
+        <div class="flex justify-between items-center border-b pb-3">
+            <h4 class="font-bold text-gray-900 text-base">Bind Bank / UPI</h4>
+            <button onclick="closeBankModal()" class="text-gray-400 hover:text-gray-700 text-lg">✕</button>
+        </div>
+        <form id="bank-form" class="py-4 space-y-3 text-xs">
+            <div>
+                <label class="font-bold text-gray-700">Account Holder Name</label>
+                <input type="text" id="holder-name" placeholder="Enter full name" required class="w-full mt-1 px-3 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-700">
+            </div>
+            <div>
+                <label class="font-bold text-gray-700">UPI ID (PhonePe / GPay / Paytm)</label>
+                <input type="text" id="upi-id" placeholder="e.g. 9876543210@ybl" required class="w-full mt-1 px-3 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-700">
+            </div>
+            <div>
+                <label class="font-bold text-gray-700">Bank Account Number (Optional)</label>
+                <input type="text" id="bank-acc" placeholder="Account Number" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-700">
+            </div>
+            <div>
+                <label class="font-bold text-gray-700">IFSC Code (Optional)</label>
+                <input type="text" id="bank-ifsc" placeholder="e.g. SBIN0001234" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-pink-700 uppercase">
+            </div>
+            <button type="submit" id="save-bank-btn" class="w-full py-3 rounded-full btn-maroon text-white font-bold shadow mt-2">
+                Save Payment Details
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
+        authDomain: "investpro-c1db5.firebaseapp.com",
+        projectId: "investpro-c1db5",
+        storageBucket: "investpro-c1db5.firebasestorage.app",
+        messagingSenderId: "1044574061215",
+        appId: "1:1044574061215:web:29ed919ab8f0f6f5d118aa",
+        measurementId: "G-MNH4XDZCP0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const uid = localStorage.getItem('investpro_uid');
+    const savedPhone = localStorage.getItem('investpro_phone');
+    let currentRefCode = "INV0000";
+
+    // Redirect to login if not logged in
+    if (!uid) {
+        window.location.href = "login.html";
+    } else {
+        const userRef = doc(db, "users", uid);
+        onSnapshot(userRef, (snap) => {
+            if (snap.exists()) {
+                const data = snap.data();
+                const name = data.name || "User";
+                document.getElementById('profile-name').innerText = name;
+                document.getElementById('avatar-letter').innerText = name.charAt(0).toUpperCase();
+                document.getElementById('profile-phone').innerText = data.phone || savedPhone;
+                
+                currentRefCode = data.referralCode || "INV0000";
+                document.getElementById('profile-ref').innerText = currentRefCode;
+
+                document.getElementById('wallet-balance').innerText = "₹" + Number(data.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                document.getElementById('stat-invested').innerText = "₹" + Number(data.totalInvested || 0).toLocaleString('en-IN');
+                document.getElementById('stat-earned').innerText = "₹" + Number(data.totalEarned || 0).toLocaleString('en-IN');
+                document.getElementById('stat-bonus').innerText = "₹" + Number(data.teamBonus || 0).toLocaleString('en-IN');
+
+                if (data.upiId) {
+                    document.getElementById('bank-status-text').innerText = "Linked: " + data.upiId;
+                    document.getElementById('bank-status-text').className = "text-[11px] text-emerald-600 font-semibold";
+                    document.getElementById('holder-name').value = data.holderName || '';
+                    document.getElementById('upi-id').value = data.upiId || '';
+                    document.getElementById('bank-acc').value = data.bankAcc || '';
+                    document.getElementById('bank-ifsc').value = data.bankIfsc || '';
+                }
+            }
+        });
+    }
+
+    window.copyRefCode = () => {
+        navigator.clipboard.writeText(currentRefCode);
+        alert("Referral Code Copied: " + currentRefCode);
+    };
+
+    window.openBankModal = () => {
+        const modal = document.getElementById('bank-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.closeBankModal = () => {
+        const modal = document.getElementById('bank-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    document.getElementById('bank-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!uid) return;
+        const btn = document.getElementById('save-bank-btn');
+        btn.disabled = true;
+        btn.innerText = "Saving...";
+
+        try {
+            await updateDoc(doc(db, "users", uid), {
+                holderName: document.getElementById('holder-name').value.trim(),
+                upiId: document.getElementById('upi-id').value.trim(),
+                bankAcc: document.getElementById('bank-acc').value.trim(),
+                bankIfsc: document.getElementById('bank-ifsc').value.trim().toUpperCase()
+            });
+            alert("Bank & UPI details saved successfully!");
+            closeBankModal();
+        } catch (err) {
+            alert("Error saving details: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Save Payment Details";
+        }
+    });
+
+    window.logoutUser = () => {
+        if (confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem('investpro_uid');
+            localStorage.removeItem('investpro_phone');
+            window.location.href = "login.html";
+        }
+    };
+</script>
+
+</body>
+</html>
