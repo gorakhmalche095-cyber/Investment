@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>InvestPro - QR Deposit</title>
+    <title>InvestPro - ₹1 Test Deposit</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -58,7 +58,7 @@
             border-color: #880e4f;
         }
 
-        /* INVESTPRO PINK FULLSCREEN ZERO-SCROLL QR CHECKOUT */
+        /* FULLSCREEN ZERO-SCROLL QR CHECKOUT */
         #qr-modal {
             position: fixed;
             inset: 0;
@@ -252,12 +252,15 @@
                 <i class="fa-solid fa-arrow-left text-sm"></i>
             </a>
             <div>
-                <h1 class="font-extrabold text-gray-900 text-lg leading-none">Deposit Wallet</h1>
-                <p class="text-[11px] text-gray-500 mt-0.5">Min ₹200 • Instant Auto Verify</p>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-gray-900 text-lg leading-none">₹1 Test Deposit</h1>
+                    <span class="bg-amber-100 text-amber-800 text-[9px] font-black px-2 py-0.5 rounded-full uppercase">Demo</span>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-0.5">Live Razorpay QR & Auto-Verify Test</p>
             </div>
         </div>
         <a href="history.html" class="bg-white text-pink-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm border border-pink-100">
-            Records
+            History
         </a>
     </header>
 
@@ -265,12 +268,12 @@
     <section class="px-4 mt-2">
         <div class="wallet-banner p-4 text-white flex justify-between items-center">
             <div>
-                <span class="text-[11px] text-pink-100">Available Wallet Balance</span>
+                <span class="text-[11px] text-pink-100">Current Wallet Balance</span>
                 <h2 id="current-balance" class="text-2xl font-black mt-0.5">₹0.00</h2>
-                <p id="selected-plan-note" class="text-[11px] text-amber-300 font-semibold mt-1 hidden"></p>
+                <p class="text-[10px] text-amber-300 font-semibold mt-1">Sandbox / Live ₹1 Payment Verification</p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
-                <i class="fa-solid fa-qrcode"></i>
+                <i class="fa-solid fa-flask"></i>
             </div>
         </div>
     </section>
@@ -279,37 +282,37 @@
     <section class="px-4 mt-4">
         <form id="deposit-form" class="glass-panel rounded-3xl p-5 shadow-md">
             <div class="flex justify-between items-center">
-                <label class="text-xs font-bold text-gray-700">Deposit Amount (Min ₹200)</label>
+                <label class="text-xs font-bold text-gray-700">Test Amount (Min ₹1)</label>
                 <span class="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Auto Verify
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Auto Verify Active
                 </span>
             </div>
 
             <div class="flex items-center mt-1.5 border-2 border-pink-200 rounded-2xl bg-pink-50/40 px-3.5 py-2.5 focus-within:border-pink-800">
                 <span class="text-xl font-black text-pink-800 mr-2">₹</span>
-                <input type="number" id="recharge-amount" value="500" min="200" oninput="onAmountInput()" placeholder="200" required class="w-full text-xl font-black text-gray-900 bg-transparent focus:outline-none">
+                <input type="number" id="recharge-amount" value="1" min="1" oninput="onAmountInput()" placeholder="1" required class="w-full text-xl font-black text-gray-900 bg-transparent focus:outline-none">
             </div>
 
-            <!-- Quick Amount Chips (Starts from ₹200) -->
+            <!-- Quick Testing Chips (Starts from ₹1) -->
             <div class="grid grid-cols-3 gap-2 mt-3.5">
-                <button type="button" onclick="selectAmount(200, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹200</button>
-                <button type="button" onclick="selectAmount(500, this)" class="amt-chip active py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹500</button>
-                <button type="button" onclick="selectAmount(1000, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹1,000</button>
-                <button type="button" onclick="selectAmount(2500, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹2,500</button>
-                <button type="button" onclick="selectAmount(5000, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹5,000</button>
-                <button type="button" onclick="selectAmount(10000, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹10,000</button>
+                <button type="button" onclick="selectAmount(1, this)" class="amt-chip active py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹1 (Test)</button>
+                <button type="button" onclick="selectAmount(2, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹2</button>
+                <button type="button" onclick="selectAmount(5, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹5</button>
+                <button type="button" onclick="selectAmount(10, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹10</button>
+                <button type="button" onclick="selectAmount(50, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹50</button>
+                <button type="button" onclick="selectAmount(100, this)" class="amt-chip py-2 rounded-xl border border-pink-200 bg-white text-xs font-bold text-gray-700 transition">₹100</button>
             </div>
 
             <button type="submit" id="confirm-btn" class="w-full btn-maroon text-white font-bold py-3.5 rounded-full text-sm shadow-md mt-5 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-qrcode"></i>
-                <span>GENERATE QR & PAY ₹<span id="btn-amount-label">500</span></span>
+                <span>GENERATE TEST QR & PAY ₹<span id="btn-amount-label">1</span></span>
             </button>
 
             <p id="message" class="text-center text-xs font-bold mt-3 text-rose-600"></p>
         </form>
     </section>
 
-    <!-- Recent Deposits -->
+    <!-- Recent Test Deposits -->
     <section class="px-4 mt-4">
         <h3 class="font-bold text-gray-800 text-sm mb-2">Recent Deposits</h3>
         <div id="deposit-list" class="space-y-2">
@@ -318,7 +321,7 @@
     </section>
 </div>
 
-<!-- INVESTPRO PINK FULLSCREEN ZERO-SCROLL QR CHECKOUT -->
+<!-- FULLSCREEN ZERO-SCROLL QR CHECKOUT -->
 <div id="qr-modal">
     <div class="ip-checkout-shell">
 
@@ -331,8 +334,8 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <span class="font-black text-gray-900 text-base leading-none">InvestPro</span>
-                        <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
-                            ✓ Verified
+                        <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">
+                            TEST MODE
                         </span>
                     </div>
                     <p class="text-[9px] font-bold tracking-widest text-gray-400 uppercase mt-0.5">SECURE QR CHECKOUT</p>
@@ -353,8 +356,8 @@
         <!-- Center Stage: Exact Amount + Dynamic QR Card -->
         <div class="ip-center-stage">
             <div class="ip-amount-pill">
-                <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Payable</span>
-                <span id="modal-payable-amt" class="text-base font-black text-pink-800">₹500.00</span>
+                <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Test Payable</span>
+                <span id="modal-payable-amt" class="text-base font-black text-pink-800">₹1.00</span>
             </div>
 
             <div class="ip-qr-card" id="qr-image-box">
@@ -400,7 +403,7 @@
             </a>
 
             <p class="text-center text-[10px] font-bold text-gray-400 mt-2">
-                InvestPro Secure Checkout · Powered by Razorpay
+                InvestPro Test Checkout · Powered by Razorpay
             </p>
         </div>
 
@@ -412,11 +415,11 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, doc, onSnapshot, updateDoc, increment, collection, addDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-// ========== CONFIG (SAME AS BOOKING1 SYSTEM) ==========
+// ========== CONFIG (₹1 TEST DEMO) ==========
 const RAZORPAY_KEY_ID = "rzp_live_U8HBwaDel9fDkh";
 const WORKER_URL = "https://ridefix-qr.ridefixsupport.workers.dev";
-const MIN_DEPOSIT_INR = 200;
-// ======================================================
+const MIN_DEPOSIT_INR = 1;
+// ============================================
 
 const firebaseConfig = {
     apiKey: "AIzaSyAmUDf9OcvvwQISGHAbUBVYJhqQOTdtCx8",
@@ -434,7 +437,7 @@ const $ = id => document.getElementById(id);
 
 const uid = localStorage.getItem('investpro_uid');
 const savedPhone = (localStorage.getItem('investpro_phone') || "").replace("+91", "");
-let userData = { name: "Investor", phone: savedPhone, balance: 0 };
+let userData = { name: "Test User", phone: savedPhone, balance: 0 };
 
 if (!uid) {
     window.location.href = "login.html";
@@ -453,25 +456,8 @@ let pollTimer = null;
 let countdownTimer = null;
 let currentQrId = null;
 let depositSaved = false;
-let activeDepositAmount = 500;
+let activeDepositAmount = 1;
 
-// Check URL params (if user clicked Buy Now from index.html)
-const urlParams = new URLSearchParams(window.location.search);
-const paramAmount = Number(urlParams.get('amount'));
-const paramPlan = urlParams.get('plan');
-
-if (paramAmount >= MIN_DEPOSIT_INR) {
-    $("recharge-amount").value = paramAmount;
-    $("btn-amount-label").innerText = paramAmount.toLocaleString('en-IN');
-    document.querySelectorAll('.amt-chip').forEach(c => c.classList.remove('active'));
-}
-if (paramPlan) {
-    const noteEl = $("selected-plan-note");
-    noteEl.innerText = `For Plan: ${paramPlan}`;
-    noteEl.classList.remove('hidden');
-}
-
-// Load Live User Balance & Recent Deposits
 if (uid) {
     onSnapshot(doc(db, "users", uid), (snap) => {
         if (snap.exists()) {
@@ -487,9 +473,11 @@ if (uid) {
             listEl.innerHTML = '<div class="glass-panel rounded-2xl p-4 text-center text-xs text-gray-400">No deposits yet</div>';
             return;
         }
+        const items = snapshot.docs.map(d => d.data());
+        items.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+
         listEl.innerHTML = '';
-        snapshot.forEach(docSnap => {
-            const tx = docSnap.data();
+        items.forEach(tx => {
             listEl.innerHTML += `
             <div class="glass-panel rounded-2xl p-3 flex justify-between items-center text-xs">
                 <div>
@@ -516,9 +504,9 @@ window.selectAmount = (amt, btnEl) => {
 };
 
 function resetButton() {
-    const val = Number($("recharge-amount").value) || 500;
+    const val = Number($("recharge-amount").value) || 1;
     button.disabled = false;
-    button.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span>GENERATE QR & PAY ₹<span id="btn-amount-label">${val.toLocaleString('en-IN')}</span></span>`;
+    button.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span>GENERATE TEST QR & PAY ₹<span id="btn-amount-label">${val.toLocaleString('en-IN')}</span></span>`;
 }
 
 function stopTimers() {
@@ -541,10 +529,10 @@ function closeQrModal() {
 closeQrBtn.addEventListener("click", () => {
     closeQrModal();
     message.style.color = "#6b7280";
-    message.textContent = "Payment cancelled. Tap button again to deposit.";
+    message.textContent = "Test payment cancelled. Tap button again to test.";
 });
 
-/* SAVE CONFIRMED DEPOSIT TO FIRESTORE AUTOMATICALLY */
+/* SAVE CONFIRMED TEST DEPOSIT TO FIRESTORE */
 async function confirmAndCreditDeposit(paymentId, methodLabel) {
     if (depositSaved) return;
     depositSaved = true;
@@ -552,11 +540,12 @@ async function confirmAndCreditDeposit(paymentId, methodLabel) {
 
     qrLiveStatus.style.background = "#d1fae5";
     qrLiveStatus.style.borderColor = "#10b981";
-    qrLiveStatus.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span class="text-emerald-800 font-black">Payment Confirmed! Adding ₹' + activeDepositAmount + '...</span>';
+    qrLiveStatus.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span class="text-emerald-800 font-black">Test Payment Confirmed! Adding ₹' + activeDepositAmount + '...</span>';
 
     try {
         await updateDoc(doc(db, "users", uid), {
-            balance: increment(activeDepositAmount)
+            balance: increment(activeDepositAmount),
+            depositBalance: increment(activeDepositAmount)
         });
 
         await addDoc(collection(db, "transactions"), {
@@ -567,24 +556,23 @@ async function confirmAndCreditDeposit(paymentId, methodLabel) {
             paymentId: paymentId || "",
             method: methodLabel,
             status: "success",
-            planNote: paramPlan || "Wallet Deposit",
+            planNote: "₹1 Test Deposit",
             createdAt: serverTimestamp()
         });
 
         qrModal.classList.remove("active");
-        alert(`₹${activeDepositAmount} Deposit Confirmed! Payment ID: ${paymentId}`);
+        alert(`Test Success! ₹${activeDepositAmount} Added to Wallet. Payment ID: ${paymentId}`);
         window.location.href = "index.html";
     } catch (err) {
         depositSaved = false;
         console.error("Firestore save failed:", err);
         qrModal.classList.remove("active");
         message.style.color = "#e11d48";
-        message.textContent = "Payment verified (ID: " + paymentId + "), but network error updating balance. Screenshot this ID and contact support.";
+        message.textContent = "Payment verified (ID: " + paymentId + "), error updating balance: " + err.message;
         resetButton();
     }
 }
 
-/* DECODE UPI LINK FROM RAZORPAY QR IMAGE (EXACT SAME AS BOOKING1) */
 function extractUpiFromImageUrl(imageUrl) {
     return new Promise(resolve => {
         if (typeof jsQR === "undefined") {
@@ -647,10 +635,10 @@ function openRazorpayNativeChooserFallback() {
         key: RAZORPAY_KEY_ID,
         amount: activeDepositAmount * 100,
         currency: "INR",
-        name: "InvestPro",
-        description: "Wallet Deposit ₹" + activeDepositAmount,
+        name: "InvestPro Test",
+        description: "Test Deposit ₹" + activeDepositAmount,
         prefill: {
-            name: userData.name || "Investor",
+            name: userData.name || "Test User",
             contact: "+91" + savedPhone.replace("+91", ""),
             method: "upi"
         },
@@ -663,23 +651,22 @@ function openRazorpayNativeChooserFallback() {
     rzp.open();
 }
 
-/* GENERATE DYNAMIC QR + AUTO POLL EVERY 3 SECONDS (10 MIN TIMER) */
 form.addEventListener("submit", async event => {
     event.preventDefault();
 
     const amount = Number($("recharge-amount").value);
     if (!amount || amount < MIN_DEPOSIT_INR) {
         message.style.color = "#e11d48";
-        message.textContent = "Minimum deposit amount is ₹200.";
+        message.textContent = "Minimum test deposit amount is ₹1.";
         return;
     }
 
     activeDepositAmount = amount;
     const cleanPhone = (userData.phone || savedPhone || "9999999999").replace("+91", "");
-    const customerName = userData.name || "Investor";
+    const customerName = userData.name || "Test User";
 
     button.disabled = true;
-    button.textContent = `Generating ₹${amount} QR...`;
+    button.textContent = `Generating ₹${amount} Test QR...`;
     message.textContent = "";
     depositSaved = false;
 
@@ -691,7 +678,7 @@ form.addEventListener("submit", async event => {
                 amount: amount,
                 phone: cleanPhone,
                 customerName: customerName,
-                description: "InvestPro Deposit ₹" + amount
+                description: "InvestPro Test ₹" + amount
             })
         });
 
@@ -759,7 +746,6 @@ form.addEventListener("submit", async event => {
 
         stopTimers();
 
-        // 10-Minute Countdown Timer (600 seconds)
         let secondsLeft = 600;
         const timerEl = $("qr-timer");
         timerEl.textContent = "10:00";
@@ -772,7 +758,7 @@ form.addEventListener("submit", async event => {
             if (secondsLeft <= 0) {
                 closeQrModal();
                 message.style.color = "#e11d48";
-                message.textContent = "QR session expired after 10 minutes. Tap button to generate a fresh QR.";
+                message.textContent = "QR session expired. Tap button to generate a fresh QR.";
                 return;
             }
             const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -780,7 +766,6 @@ form.addEventListener("submit", async event => {
             timerEl.textContent = `${m}:${s}`;
         }, 1000);
 
-        // Automatic Polling Every 3 Seconds
         pollTimer = setInterval(async () => {
             if (!currentQrId || depositSaved) return;
             try {
@@ -790,7 +775,7 @@ form.addEventListener("submit", async event => {
                 const checkData = await checkRes.json();
 
                 if (checkData.paid) {
-                    await confirmAndCreditDeposit(currentQrId, "razorpay_dynamic_qr");
+                    await confirmAndCreditDeposit(currentQrId, "razorpay_test_qr");
                 }
             } catch (e) {}
         }, 3000);
